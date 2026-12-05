@@ -1,0 +1,1143 @@
+rank-cosmetics:
+  default-mode: RANK_LINKED
+  price-limit-shards: ALL
+  include-shop-cosmetics: true
+timezone: Asia/Dhaka
+active-seconds-required: 7200
+idle-seconds: 120
+ranks:
+  abyss:
+    name: Abyss
+    color: '#01BAA4'
+    badge: 
+    icon: CYAN_BUNDLE
+    homes: 3
+    auction: 10
+    orders: 10
+    vaults: 3
+    jobs: 2
+    warps: 0
+    delay: 5
+    gifts: 1
+    commands:
+    - /ec
+    - /craft
+    - /shop
+    monthly-price: 500
+    seasonal-price: 1500
+    monthly-days: 30
+    seasonal-days: 120
+    monthly-claims: 2000
+    seasonal-claims: 8000
+    umbral: 3
+    wyrmrest: 0
+    kit: abyss
+    purchasable: true
+    discord-role: true
+    discord-role-name: Abyss
+    cosmetic-rewards-mode: INHERIT
+    home-free: 1
+    home-price: 10000
+  celestial:
+    name: Celestial
+    color: '#68C9FC'
+    badge: 
+    icon: LIGHT_BLUE_BUNDLE
+    homes: 5
+    auction: 15
+    orders: 15
+    vaults: 5
+    jobs: 3
+    warps: 1
+    delay: 3
+    gifts: 3
+    commands:
+    - /ec
+    - /craft
+    - /shop
+    - /sellgui
+    - /back
+    - /dback
+    - /trash
+    - /smithing
+    - /grindstone
+    - /cartography
+    - /loom
+    monthly-price: 700
+    seasonal-price: 2100
+    monthly-days: 30
+    seasonal-days: 120
+    monthly-claims: 3500
+    seasonal-claims: 14000
+    umbral: 0
+    wyrmrest: 3
+    kit: celestial
+    purchasable: true
+    discord-role: true
+    discord-role-name: Celestial
+    job-boost: 25
+    cosmetic-rewards-mode: INHERIT
+    home-free: 1
+    home-price: 10000
+  eternal:
+    name: Eternal
+    color: '#B32EE8'
+    badge: 
+    icon: PURPLE_BUNDLE
+    homes: 7
+    auction: 20
+    orders: 20
+    vaults: 8
+    jobs: 4
+    warps: 3
+    delay: 0
+    gifts: 5
+    commands:
+    - /ec
+    - /craft
+    - /shop
+    - /sellgui
+    - /back
+    - /dback
+    - /trash
+    - /smithing
+    - /grindstone
+    - /cartography
+    - /loom
+    - /sellall
+    - /anvil
+    - /settings
+    - /fish menu
+    - /forge
+    - /job
+    - /quest
+    - /engui
+    monthly-price: 900
+    seasonal-price: 2700
+    monthly-days: 30
+    seasonal-days: 120
+    monthly-claims: 5000
+    seasonal-claims: 20000
+    umbral: 3
+    wyrmrest: 3
+    kit: eternal
+    purchasable: true
+    discord-role: true
+    discord-role-name: Eternal
+    job-boost: 50
+    cosmetic-rewards-mode: INHERIT
+    home-free: 1
+    home-price: 10000
+  booster:
+    name: Booster
+    color: '#FF6AE8'
+    icon: PINK_BUNDLE
+    homes: 2
+    auction: 8
+    orders: 8
+    vaults: 2
+    jobs: 1
+    warps: 0
+    delay: 8
+    gifts: 0
+    commands:
+    - /shop
+    - /ec
+    - /craft
+    purchasable: false
+    note: Discord server booster only
+    discord-role: true
+    badge: 
+    discord-role-name: Booster
+    cosmetic-rewards-mode: INHERIT
+    claim-bonus: 900
+    claim-total: 1000
+    home-free: 1
+    home-price: 10000
+  youtuber:
+    name: MEDIA
+    color: '#FF4545'
+    icon: RED_BUNDLE
+    homes: 5
+    auction: 15
+    orders: 15
+    vaults: 5
+    jobs: 2
+    warps: 0
+    delay: 3
+    gifts: 1
+    job-boost: 25
+    commands:
+    - /shop
+    - /sellgui
+    - /ec
+    - /craft
+    - /anvil
+    purchasable: false
+    note: Media (verified YouTuber or media partner of BMS)
+    discord-role: true
+    claim-bonus: 1900
+    badge: 
+    discord-role-name: MEDIA
+    cosmetic-rewards-mode: INHERIT
+    claim-total: 2000
+    home-free: 1
+    home-price: 10000
+daily:
+  '1':
+    money: 2500
+    shards: 1
+    claims: 10
+    icon: IRON_INGOT
+    items:
+    - material: IRON_INGOT
+      amount: 32
+  '2':
+    money: 3000
+    shards: 2
+    claims: 10
+    icon: IRON_INGOT
+    items:
+    - material: IRON_INGOT
+      amount: 36
+  '3':
+    money: 3500
+    shards: 3
+    claims: 10
+    icon: IRON_INGOT
+    items:
+    - material: IRON_INGOT
+      amount: 40
+  '4':
+    money: 4000
+    shards: 4
+    claims: 10
+    icon: IRON_INGOT
+    items:
+    - material: IRON_INGOT
+      amount: 48
+  '5':
+    money: 4500
+    shards: 5
+    claims: 10
+    icon: IRON_INGOT
+    items:
+    - material: IRON_INGOT
+      amount: 52
+  '6':
+    money: 5000
+    shards: 6
+    claims: 20
+    icon: IRON_INGOT
+    items:
+    - material: IRON_INGOT
+      amount: 56
+  '7':
+    money: 5500
+    shards: 7
+    claims: 20
+    icon: IRON_INGOT
+    items:
+    - material: IRON_INGOT
+      amount: 64
+    milestone: true
+  '8':
+    money: 6000
+    shards: 8
+    claims: 20
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 8
+  '9':
+    money: 6500
+    shards: 9
+    claims: 20
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 12
+  '10':
+    money: 7000
+    shards: 10
+    claims: 20
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 16
+  '11':
+    money: 7500
+    shards: 11
+    claims: 30
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 20
+  '12':
+    money: 8000
+    shards: 12
+    claims: 30
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 24
+  '13':
+    money: 8500
+    shards: 13
+    claims: 30
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 28
+  '14':
+    money: 9000
+    shards: 14
+    claims: 30
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 32
+    milestone: true
+  '15':
+    money: 9500
+    shards: 15
+    claims: 30
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 36
+  '16':
+    money: 10000
+    shards: 16
+    claims: 40
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 40
+  '17':
+    money: 10500
+    shards: 17
+    claims: 40
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 44
+  '18':
+    money: 11000
+    shards: 18
+    claims: 40
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 48
+  '19':
+    money: 11500
+    shards: 19
+    claims: 40
+    icon: GOLD_INGOT
+    items:
+    - material: GOLD_INGOT
+      amount: 52
+  '20':
+    money: 12000
+    shards: 20
+    claims: 40
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 6
+  '21':
+    money: 12500
+    shards: 21
+    claims: 40
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 8
+    milestone: true
+  '22':
+    money: 13000
+    shards: 22
+    claims: 40
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 10
+  '23':
+    money: 13500
+    shards: 23
+    claims: 40
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 12
+  '24':
+    money: 14000
+    shards: 24
+    claims: 40
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 14
+  '25':
+    money: 14500
+    shards: 25
+    claims: 40
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 16
+  '26':
+    money: 15000
+    shards: 26
+    claims: 50
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 18
+  '27':
+    money: 15500
+    shards: 27
+    claims: 50
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 20
+  '28':
+    money: 16000
+    shards: 28
+    claims: 50
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 22
+  '29':
+    money: 16500
+    shards: 29
+    claims: 50
+    icon: DIAMOND
+    items:
+    - material: DIAMOND
+      amount: 24
+  '30':
+    money: 17000
+    shards: 30
+    claims: 100
+    icon: DIAMOND_BLOCK
+    items:
+    - material: DIAMOND
+      amount: 32
+    milestone: true
+cosmetics:
+  butterfly_catcher_net:
+    name: Butterfly Catcher Net
+    permission: hmccosmetics.butterfly_catcher_net
+    material: LEATHER_HORSE_ARMOR
+    model-data: 246402
+  ero_character_costume_v2_cosmetics_fish_basket_backpack:
+    name: Ero Character Costume V2 Cosmetics Fish Basket Backpack
+    permission: cosmetics.ero_character_costume_v2_cosmetics_fish_basket_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 9925615
+  ero_character_costume_v2_cosmetics_meat_backpack:
+    name: Ero Character Costume V2 Cosmetics Meat Backpack
+    permission: cosmetics.ero_character_costume_v2_cosmetics_meat_backpack
+    material: POTION
+    model-data: 9925571
+  ero_character_costume_v2_cosmetics_mining_backpack_backpack:
+    name: Ero Character Costume V2 Cosmetics Mining Backpack Backpack
+    permission: cosmetics.ero_character_costume_v2_cosmetics_mining_backpack_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 9925622
+  ninja_backpack:
+    name: Ninja Backpack
+    permission: cosmetics_packv1.ninja_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10010
+  ender_backpack:
+    name: ender Backpack
+    permission: cosmetics_packv1.ender_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10022
+  frozen_backpack:
+    name: frozen Backpack
+    permission: cosmetics_packv1.frozen_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10019
+  knight_backpack:
+    name: knight Backpack
+    permission: cosmetics_packv1.knight_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10013
+  wizard_backpack:
+    name: wizard Backpack
+    permission: cosmetics_packv1.wizard_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10016
+  diver_backpack:
+    name: diver Backpack
+    permission: cosmetics_packv2.diver_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10025
+  nether_beetle_backpack:
+    name: nether_beetle Backpack
+    permission: cosmetics_packv2.nether_beetle_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10028
+  skulk_backpack:
+    name: skulk Backpack
+    permission: cosmetics_packv2.skulk_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10031
+  summer_backpack:
+    name: summer Backpack
+    permission: cosmetics_packv2.summer_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10034
+  tiki_backpack:
+    name: tiki Backpack
+    permission: cosmetics_packv2.tiki_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10037
+  archmage_shoulderpads:
+    name: Archmage's Shoulderpads
+    permission: dark_fantasy_cosmetics.archmage_shoulderpads
+    material: PAPER
+    model-data: 10019
+  ritualistic_back:
+    name: Ritualistic Back
+    permission: dark_fantasy_cosmetics.ritualistic_back
+    material: PAPER
+    model-data: 10023
+  candy_pumpkin_backpack:
+    name: Candy Pumpkin Backpack
+    permission: hmccosmetics.candy_pumpkin_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241802
+  halloween_witch_cauldron:
+    name: Halloween Witch Cauldron
+    permission: hmccosmetics.halloween_witch_cauldron
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241812
+  kings_robe:
+    name: King's Robe
+    permission: hmccosmetics.kings_robe
+    material: LEATHER_HORSE_ARMOR
+    model-data: 244502
+  spellcaster_costume_cosmetics_light_bearer_miror:
+    name: Spellcaster Costume Cosmetics Light Bearer Miror
+    permission: cosmetics.spellcaster_costume_cosmetics_light_bearer_miror
+    material: LEATHER_HORSE_ARMOR
+    model-data: 15888361
+  spellcaster_costume_cosmetics_rune_caster_stonerune:
+    name: Spellcaster Costume Cosmetics Rune Caster Stonerune
+    permission: cosmetics.spellcaster_costume_cosmetics_rune_caster_stonerune
+    material: LEATHER_HORSE_ARMOR
+    model-data: 15888368
+  spellcaster_costume_cosmetics_summoner_bag:
+    name: Spellcaster Costume Cosmetics Summoner Bag
+    permission: cosmetics.spellcaster_costume_cosmetics_summoner_bag
+    material: LEATHER_HORSE_ARMOR
+    model-data: 15888372
+  fishing_backpack:
+    name: Fishing Backpack
+    permission: hmccosmetics.fishing_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241002
+  lotus_backpack:
+    name: Lotus Backpack
+    permission: hmccosmetics.lotus_backpack
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241006
+  scuba_tank:
+    name: Scuba Tank
+    permission: hmccosmetics.scuba_tank
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241010
+  shark_tail:
+    name: Shark Tail
+    permission: hmccosmetics.shark_tail
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241014
+  moon_wizard_cloak:
+    name: Moon Wizard Cloak
+    permission: hmccosmetics.moon_wizard_cloak
+    material: LEATHER_HORSE_ARMOR
+    model-data: 243706
+  sun_wizard_cloak:
+    name: Sun Wizard Cloak
+    permission: hmccosmetics.sun_wizard_cloak
+    material: LEATHER_HORSE_ARMOR
+    model-data: 243702
+  wukong_body:
+    name: Wukong's Armor
+    permission: hmccosmetics.wukong_body
+    material: LEATHER_HORSE_ARMOR
+    model-data: 245402
+  bms_glitchbunny_yone_skirt:
+    name: Yone Skirt
+    permission: hmccosmetics.bms_glitchbunny_yone_skirt
+    material: BOWL
+    model-data: 0
+  yw_cauldron_backpack:
+    name: Cauldron Backpack
+    permission: hmccosmetics.yw_cauldron_backpack
+    material: PAPER
+    model-data: 10010
+  yw_vampire_cloak:
+    name: Vampire Cloak
+    permission: hmccosmetics.yw_vampire_cloak
+    material: PAPER
+    model-data: 10015
+  dandelion_balloon:
+    name: Dandelion Balloon
+    permission: hmccosmetics.dandelion_balloon
+    material: LEATHER_HORSE_ARMOR
+    model-data: 246305
+  candy_pumpkin_balloon:
+    name: Candy Pumpkin Balloon
+    permission: hmccosmetics.candy_pumpkin_balloon
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241805
+  halloween_ghost_balloon:
+    name: Halloween Ghost Balloon
+    permission: hmccosmetics.halloween_ghost_balloon
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241815
+  spooky_pumpkin_balloon:
+    name: Spooky Pumpkin Balloon
+    permission: hmccosmetics.spooky_pumpkin_balloon
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241810
+  yw_summoning_circle:
+    name: Summoning Circle
+    permission: hmccosmetics.yw_summoning_circle
+    material: REDSTONE
+    model-data: 0
+  ninja_hand:
+    name: Ninja Hand
+    permission: cosmetics_packv1.ninja_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10011
+  ninja_hat:
+    name: Ninja Helmet
+    permission: cosmetics_packv1.ninja_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10009
+  ender_hand:
+    name: ender Hand
+    permission: cosmetics_packv1.ender_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10023
+  ender_hat:
+    name: ender Helmet
+    permission: cosmetics_packv1.ender_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10021
+  frozen_hand:
+    name: frozen Hand
+    permission: cosmetics_packv1.frozen_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10020
+  frozen_hat:
+    name: frozen Helmet
+    permission: cosmetics_packv1.frozen_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10018
+  knight_hand:
+    name: knight Hand
+    permission: cosmetics_packv1.knight_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10014
+  knight_hat:
+    name: knight Helmet
+    permission: cosmetics_packv1.knight_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10012
+  wizard_hand:
+    name: wizard Hand
+    permission: cosmetics_packv1.wizard_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10017
+  wizard_hat:
+    name: wizard Helmet
+    permission: cosmetics_packv1.wizard_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10015
+  diver_hand:
+    name: diver Hand
+    permission: cosmetics_packv2.diver_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10026
+  diver_hat:
+    name: diver Helmet
+    permission: cosmetics_packv2.diver_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10024
+  nether_beetle_hand:
+    name: nether_beetle Hand
+    permission: cosmetics_packv2.nether_beetle_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10029
+  nether_beetle_hat:
+    name: nether_beetle Helmet
+    permission: cosmetics_packv2.nether_beetle_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10027
+  skulk_hand:
+    name: skulk Hand
+    permission: cosmetics_packv2.skulk_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10032
+  skulk_hat:
+    name: skulk Helmet
+    permission: cosmetics_packv2.skulk_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10030
+  summer_hand:
+    name: summer Hand
+    permission: cosmetics_packv2.summer_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10035
+  summer_hat:
+    name: summer Helmet
+    permission: cosmetics_packv2.summer_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10033
+  tiki_hand:
+    name: tiki Hand
+    permission: cosmetics_packv2.tiki_hand
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10038
+  tiki_hat:
+    name: tiki Helmet
+    permission: cosmetics_packv2.tiki_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 10036
+  crown_set_crown_1:
+    name: Royal Crown 1
+    permission: hmccosmetics.crown_set_crown_1
+    material: KELP
+    model-data: 10000
+  crown_set_crown_2:
+    name: Royal Crown 2
+    permission: hmccosmetics.crown_set_crown_2
+    material: KELP
+    model-data: 10001
+  crown_set_crown_3:
+    name: Royal Crown 3
+    permission: hmccosmetics.crown_set_crown_3
+    material: KELP
+    model-data: 10002
+  crown_set_crown_4:
+    name: Royal Crown 4
+    permission: hmccosmetics.crown_set_crown_4
+    material: KELP
+    model-data: 10003
+  crown_set_crown_5:
+    name: Royal Crown 5
+    permission: hmccosmetics.crown_set_crown_5
+    material: KELP
+    model-data: 10004
+  crown_set_sceptre:
+    name: Royal Sceptre
+    permission: hmccosmetics.crown_set_sceptre
+    material: KELP
+    model-data: 10005
+  archmage_hat:
+    name: Archmage's Hat
+    permission: dark_fantasy_cosmetics.archmage_hat
+    material: PAPER
+    model-data: 10018
+  archmage_staff:
+    name: Archmage's Staff
+    permission: dark_fantasy_cosmetics.archmage_staff
+    material: PAPER
+    model-data: 10021
+  ritualistic_hoodie:
+    name: Ritualistic Hoodie
+    permission: dark_fantasy_cosmetics.ritualistic_hoodie
+    material: PAPER
+    model-data: 10022
+  ritualistic_staff:
+    name: Ritualistic Staff
+    permission: dark_fantasy_cosmetics.ritualistic_staff
+    material: PAPER
+    model-data: 10025
+  skeleton_control_hat:
+    name: Skeleton Control Hat
+    permission: dark_fantasy_cosmetics.skeleton_control_hat
+    material: PAPER
+    model-data: 10026
+  skeleton_control_mace:
+    name: Skeleton Control Mace
+    permission: dark_fantasy_cosmetics.skeleton_control_mace
+    material: PAPER
+    model-data: 10029
+  skeleton_control_wings:
+    name: Skeleton Control Wings
+    permission: dark_fantasy_cosmetics.skeleton_control_wings
+    material: PAPER
+    model-data: 10027
+  spike_lord_helmet:
+    name: Spike Lord Helmet
+    permission: dark_fantasy_cosmetics.spike_lord_helmet
+    material: PAPER
+    model-data: 10030
+  spike_lord_sword:
+    name: Spike Lord Sword
+    permission: dark_fantasy_cosmetics.spike_lord_sword
+    material: PAPER
+    model-data: 10033
+  spike_lord_wings:
+    name: Spike Lord Wings
+    permission: dark_fantasy_cosmetics.spike_lord_wings
+    material: PAPER
+    model-data: 10031
+  bms_glitchbunny_yone_mask:
+    name: Yone Mask
+    permission: hmccosmetics.bms_glitchbunny_yone_mask
+    material: BOWL
+    model-data: 0
+  bms_glitchbunny_yone_sword:
+    name: Yone Sword
+    permission: hmccosmetics.bms_glitchbunny_yone_sword
+    material: BOWL
+    model-data: 0
+  yw_candle_hat:
+    name: Candle Hat
+    permission: hmccosmetics.yw_candle_hat
+    material: PAPER
+    model-data: 10009
+  yw_cauldron_hat:
+    name: Cauldron Hat
+    permission: hmccosmetics.yw_cauldron_hat
+    material: PAPER
+    model-data: 10011
+  yw_pumpkin_head:
+    name: Pumpkin Head
+    permission: hmccosmetics.yw_pumpkin_head
+    material: PAPER
+    model-data: 10012
+  yw_spooky_wings_orange:
+    name: Spooky Wings Orange
+    permission: hmccosmetics.yw_spooky_wings_orange
+    material: PAPER
+    model-data: 10013
+  yw_spooky_wings_purple:
+    name: Spooky Wings Purple
+    permission: hmccosmetics.yw_spooky_wings_purple
+    material: PAPER
+    model-data: 10014
+  yw_witch_hat_black:
+    name: Witch Hat Black
+    permission: hmccosmetics.yw_witch_hat_black
+    material: PAPER
+    model-data: 10016
+  yw_witch_hat_purple:
+    name: Witch Hat Purple
+    permission: hmccosmetics.yw_witch_hat_purple
+    material: PAPER
+    model-data: 10017
+  ero_character_costume_v2_chopping_knife_offhand_cosmetic:
+    name: Ero Character Costume V2 Chopping Knife Offhand Cosmetic
+    permission: cosmetics.ero_character_costume_v2_chopping_knife_offhand_cosmetic
+    material: LEATHER_HORSE_ARMOR
+    model-data: 9926650
+  ero_character_costume_v2_cosmetics_butcher:
+    name: Ero Character Costume V2 Cosmetics Butcher
+    permission: cosmetics.ero_character_costume_v2_cosmetics_butcher
+    material: LEATHER_HORSE_ARMOR
+    model-data: 9925610
+  ero_character_costume_v2_cosmetics_headlamp_helmet:
+    name: Ero Character Costume V2 Cosmetics Headlamp Helmet
+    permission: cosmetics.ero_character_costume_v2_cosmetics_headlamp_helmet
+    material: LEATHER_HORSE_ARMOR
+    model-data: 9925617
+  ero_character_costume_v2_cosmetics_puffer_fish:
+    name: Ero Character Costume V2 Cosmetics Puffer Fish
+    permission: cosmetics.ero_character_costume_v2_cosmetics_puffer_fish
+    material: LEATHER_HORSE_ARMOR
+    model-data: 9925623
+  ero_character_costume_v2_fish_fishing_rod_offhand_cosmetic:
+    name: Ero Character Costume V2 Fish Fishing Rod Offhand Cosmetic
+    permission: cosmetics.ero_character_costume_v2_fish_fishing_rod_offhand_cosmetic
+    material: LEATHER_HORSE_ARMOR
+    model-data: 9926651
+  ero_character_costume_v2_lantern_pickaxe_offhand_cosmetic:
+    name: Ero Character Costume V2 Lantern Pickaxe Offhand Cosmetic
+    permission: cosmetics.ero_character_costume_v2_lantern_pickaxe_offhand_cosmetic
+    material: LEATHER_HORSE_ARMOR
+    model-data: 9926652
+  spellcaster_costume_cosmetics_light_bearer_head:
+    name: Spellcaster Costume Cosmetics Light Bearer Head
+    permission: cosmetics.spellcaster_costume_cosmetics_light_bearer_head
+    material: LEATHER_HORSE_ARMOR
+    model-data: 15888357
+  spellcaster_costume_cosmetics_rune_caster_mask:
+    name: Spellcaster Costume Cosmetics Rune Caster Mask
+    permission: cosmetics.spellcaster_costume_cosmetics_rune_caster_mask
+    material: LEATHER_HORSE_ARMOR
+    model-data: 15888363
+  spellcaster_costume_cosmetics_summoner_fluffy:
+    name: Spellcaster Costume Cosmetics Summoner Fluffy
+    permission: cosmetics.spellcaster_costume_cosmetics_summoner_fluffy
+    material: LEATHER_HORSE_ARMOR
+    model-data: 15888373
+  spellcaster_costume_light_bearer_staff_offhand_cosmetic:
+    name: Spellcaster Costume Light Bearer Staff Offhand Cosmetic
+    permission: cosmetics.spellcaster_costume_light_bearer_staff_offhand_cosmetic
+    material: LEATHER_HORSE_ARMOR
+    model-data: 15888380
+  spellcaster_costume_rune_caster_staff_offhand_cosmetic:
+    name: Spellcaster Costume Rune Caster Staff Offhand Cosmetic
+    permission: cosmetics.spellcaster_costume_rune_caster_staff_offhand_cosmetic
+    material: LEATHER_HORSE_ARMOR
+    model-data: 15888381
+  spellcaster_costume_summoner_staff_offhand_cosmetic:
+    name: Spellcaster Costume Summoner Staff Offhand Cosmetic
+    permission: cosmetics.spellcaster_costume_summoner_staff_offhand_cosmetic
+    material: LEATHER_HORSE_ARMOR
+    model-data: 15888382
+  butterfly_catcher_hat:
+    name: Butterfly Catcher Hat
+    permission: hmccosmetics.butterfly_catcher_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 246401
+  butterfly_catcher_journal:
+    name: Butterfly Catcher Journal
+    permission: hmccosmetics.butterfly_catcher_journal
+    material: LEATHER_HORSE_ARMOR
+    model-data: 246404
+  butterfly_catcher_magnifying_glass:
+    name: Butterfly Catcher Magnifying Glass
+    permission: hmccosmetics.butterfly_catcher_magnifying_glass
+    material: LEATHER_HORSE_ARMOR
+    model-data: 246405
+  dandelion_hat:
+    name: Dandelion Hat
+    permission: hmccosmetics.dandelion_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 246301
+  dandelion_staff:
+    name: Dandelion Staff
+    permission: hmccosmetics.dandelion_staff
+    material: LEATHER_HORSE_ARMOR
+    model-data: 246304
+  dandelion_wings:
+    name: Dandelion Wings
+    permission: hmccosmetics.dandelion_wings
+    material: LEATHER_HORSE_ARMOR
+    model-data: 246302
+  candy_pumpkin_basket:
+    name: Candy Pumpkin Basket
+    permission: hmccosmetics.candy_pumpkin_basket
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241804
+  candy_pumpkin_beret:
+    name: Candy Pumpkin Beret
+    permission: hmccosmetics.candy_pumpkin_beret
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241801
+  halloween_witch_broom:
+    name: Halloween Witch Broom
+    permission: hmccosmetics.halloween_witch_broom
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241814
+  halloween_witch_hat:
+    name: Halloween Witch Hat
+    permission: hmccosmetics.halloween_witch_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241811
+  spooky_pumpkin_hat:
+    name: Spooky Pumpkin Hat
+    permission: hmccosmetics.spooky_pumpkin_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241806
+  spooky_pumpkin_staff:
+    name: Spooky Pumpkin Staff
+    permission: hmccosmetics.spooky_pumpkin_staff
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241809
+  spooky_pumpkin_wings:
+    name: Spooky Pumpkin Wings
+    permission: hmccosmetics.spooky_pumpkin_wings
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241807
+  kings_crown:
+    name: King's Crown
+    permission: hmccosmetics.kings_crown
+    material: LEATHER_HORSE_ARMOR
+    model-data: 244501
+  kings_scepter:
+    name: King's Scepter
+    permission: hmccosmetics.kings_scepter
+    material: LEATHER_HORSE_ARMOR
+    model-data: 244504
+  diving_goggles:
+    name: Diving Goggles
+    permission: hmccosmetics.diving_goggles
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241009
+  fishgig:
+    name: Fishgig
+    permission: hmccosmetics.fishgig
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241016
+  fishing_hat:
+    name: Fishing Hat
+    permission: hmccosmetics.fishing_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241001
+  fishing_rod_cos:
+    name: Fishing Rod
+    permission: hmccosmetics.fishing_rod_cos
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241004
+  froggy_hat:
+    name: Froggy Hat
+    permission: hmccosmetics.froggy_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241005
+  lotus_lantern:
+    name: Lotus Lantern
+    permission: hmccosmetics.lotus_lantern
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241008
+  shark_hat:
+    name: Shark Hat
+    permission: hmccosmetics.shark_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241013
+  toy_bubble_gun:
+    name: Toy Bubble Gun
+    permission: hmccosmetics.toy_bubble_gun
+    material: LEATHER_HORSE_ARMOR
+    model-data: 241012
+  moon_wizard_hat:
+    name: Moon Wizard Hat
+    permission: hmccosmetics.moon_wizard_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 243705
+  moon_wizard_staff:
+    name: Moon Wizard Staff
+    permission: hmccosmetics.moon_wizard_staff
+    material: LEATHER_HORSE_ARMOR
+    model-data: 243708
+  sun_wizard_hat:
+    name: Sun Wizard Hat
+    permission: hmccosmetics.sun_wizard_hat
+    material: LEATHER_HORSE_ARMOR
+    model-data: 243701
+  sun_wizard_staff:
+    name: Sun Wizard Staff
+    permission: hmccosmetics.sun_wizard_staff
+    material: LEATHER_HORSE_ARMOR
+    model-data: 243704
+  wukong_crown:
+    name: Wukong's Crown
+    permission: hmccosmetics.wukong_crown
+    material: LEATHER_HORSE_ARMOR
+    model-data: 245401
+  jingubang:
+    name: Wukong's Jingubang
+    permission: hmccosmetics.jingubang
+    material: LEATHER_HORSE_ARMOR
+    model-data: 245404
+  angel_wings:
+    name: '&fAngel Wings'
+    material: PAPER
+    permission: hmccosmetics.angel_wings
+  demon_wings:
+    name: '&fDemon Wings'
+    material: PAPER
+    permission: hmccosmetics.demon_wings
+  witch_hat:
+    name: '&fWitch Hat'
+    material: PAPER
+    permission: hmccosmetics.witch_hat
+  witch_broom:
+    name: '&fWitch Broom'
+    material: PAPER
+    permission: hmccosmetics.witch_broom
+  bat_balloon:
+    name: '&fBat Balloon'
+    material: PAPER
+    permission: hmccosmetics.bat_balloon
+  witch_robe:
+    name: '&fWitch Robe'
+    material: PAPER
+    permission: hmccosmetics.witch_robe
+  zombie_balloon:
+    name: '&fZombie Balloon'
+    material: PAPER
+    permission: hmccosmetics.zombie_balloon
+  drowned_balloon:
+    name: '&fDrowned Balloon'
+    material: PAPER
+    permission: hmccosmetics.drowned_balloon
+  husk_balloon:
+    name: '&fHusk Balloon'
+    material: PAPER
+    permission: hmccosmetics.husk_balloon
+  zombie_villager_balloon:
+    name: '&fZombie Villager Balloon'
+    material: PAPER
+    permission: hmccosmetics.zombie_villager_balloon
+  skeleton_balloon:
+    name: '&fSkeleton Balloon'
+    material: PAPER
+    permission: hmccosmetics.skeleton_balloon
+  bogged_balloon:
+    name: '&fBogged Balloon'
+    material: PAPER
+    permission: hmccosmetics.bogged_balloon
+  stray_balloon:
+    name: '&fStray Balloon'
+    material: PAPER
+    permission: hmccosmetics.stray_balloon
+  wither_skeleton_balloon:
+    name: '&fWither Skeleton Balloon'
+    material: PAPER
+    permission: hmccosmetics.wither_skeleton_balloon
+  enderman_balloon:
+    name: '&fEnderman Balloon'
+    material: PAPER
+    permission: hmccosmetics.enderman_balloon
+  creeper_balloon:
+    name: '&fCreeper Balloon'
+    material: PAPER
+    permission: hmccosmetics.creeper_balloon
+  spider_balloon:
+    name: '&fSpider Balloon'
+    material: PAPER
+    permission: hmccosmetics.spider_balloon
+  cave_spider_balloon:
+    name: '&fCave Spider Balloon'
+    material: PAPER
+    permission: hmccosmetics.cave_spider_balloon
+  ghast_balloon:
+    name: '&fGhast Balloon'
+    material: PAPER
+    permission: hmccosmetics.ghast_balloon
+  ghastling_balloon:
+    name: '&fGhastling Balloon'
+    material: PAPER
+    permission: hmccosmetics.ghastling_balloon
+  piglin_balloon:
+    name: '&fPiglin Balloon'
+    material: PAPER
+    permission: hmccosmetics.piglin_balloon
+  zombified_piglin_balloon:
+    name: '&fZombified Piglin Balloon'
+    material: PAPER
+    permission: hmccosmetics.zombified_piglin_balloon
+daily-reset-hour: 6
+shop-previews:
+  enabled: false
+starting-claims:
+  initial: 100
+  player-bonus: 400
+  booster-bonus: 900
+  media-bonus: 1900
+  legacy-media-bonus: 3500

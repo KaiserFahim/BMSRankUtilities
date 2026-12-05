@@ -1,0 +1,195 @@
+{
+  "name": "BMSRankUtilities",
+  "repo": "BMSRankUtilities",
+  "version": "1.7.11-choice-layout",
+  "live": true,
+  "artifact": "artifacts/BMSRankUtilities.jar",
+  "sha256": "dff8e17925ffeafe6b7900e21cd5c1bd8bd2970ceb77e9e470bd964e2bfcf794",
+  "source_root": null,
+  "source_files": [
+    {
+      "class": "bms/rankutilities/AnimatedWings",
+      "source": "G:\\CodexWork\\store-prices-cosmetics-20261202\\wing-plugin\\AnimatedWings.java",
+      "sha256": "72a9418967548547371584ea87f70ecc624717ed85932b5f56124243414f201b",
+      "alternatives": [
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\witch_balloons_20261202\\AnimatedWings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\premium_all_22_20261202\\AnimatedWings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\angel_demon_wings_20261201\\AnimatedWings.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/BMSRankUtilities",
+      "source": "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\premium_all_22_20261202\\BMSRankUtilities.java",
+      "sha256": "fcfecfd8fa32b80b24846c259a7fe184a4287ab2f0212cd556fedf1929a2c899",
+      "alternatives": [
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\witch_balloons_20261202\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\angel_demon_wings_20261201\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_toggle_20261201\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_reset_6am_20261201\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_subscription_20261201\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\cosmetic_changes_timer_20261201\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_room_20261130\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\shop_previews_20261130\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\pet_preview_fix_20261130\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_upgrades_20261130\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_redesign_20261130\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_bundle_tooltip_20261130\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_platform_20261130\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_settings_20261130\\BMSRankUtilities.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\titan_utilities_20261129\\BMSRankUtilities.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/BossBarFilter",
+      "source": "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\angel_demon_wings_20261201\\BossBarFilter.java",
+      "sha256": "e22f13be49632b6b3d713e527df1b1613e10a497278ecf3b68d982f03c121574",
+      "alternatives": [
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_redesign_20261130\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_bundle_tooltip_20261130\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_upgrades_20261130\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_subscription_20261201\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_reset_6am_20261201\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\cosmetic_changes_timer_20261201\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\witch_balloons_20261202\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_toggle_20261201\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\pet_preview_fix_20261130\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_settings_20261130\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_room_20261130\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\premium_all_22_20261202\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\shop_previews_20261130\\BossBarFilter.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_platform_20261130\\BossBarFilter.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/PackAudit",
+      "source": "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\premium_all_22_20261202\\PackAudit.java",
+      "sha256": "f18690feb4d048f308cf9ec14d66550544bf9ba1ac99846441d921a858d147e8",
+      "alternatives": [
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\witch_balloons_20261202\\PackAudit.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/RankCosmetics",
+      "source": "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_cosmetic_filter_20261202\\RankCosmetics.java",
+      "sha256": "05872ca8b20f71d7f7de10ecf5d5dfeaef33a23ce5b4f38d3ce25aef2ee0a07e",
+      "alternatives": [
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\premium_all_22_20261202\\RankCosmetics.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_reset_6am_20261201\\RankCosmetics.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\witch_balloons_20261202\\RankCosmetics.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\cosmetic_changes_timer_20261201\\RankCosmetics.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\angel_demon_wings_20261201\\RankCosmetics.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_toggle_20261201\\RankCosmetics.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_subscription_20261201\\RankCosmetics.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/RankPerks",
+      "source": "G:\\CodexWork\\rank-changes-20261202\\src\\RankPerks.java",
+      "sha256": "6ad45627942f753bd9ed7243adacc80d7e68341b7f97a3b887ee282973c1a9d7",
+      "alternatives": [
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\cosmetic_changes_timer_20261201\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_bundle_tooltip_20261130\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\premium_all_22_20261202\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_room_20261130\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\shop_previews_20261130\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_upgrades_20261130\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\pet_preview_fix_20261130\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_toggle_20261201\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_subscription_20261201\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\angel_demon_wings_20261201\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\witch_balloons_20261202\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_reset_6am_20261201\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_redesign_20261130\\RankPerks.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_platform_20261130\\RankPerks.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/RankPlatform",
+      "source": "G:\\CodexWork\\rank-changes-20261202\\src\\RankPlatform.java",
+      "sha256": "0c4a29d1fd9c83dd6592e40d4d5999241d68e5244fc8d3075116ceef76cdf67e",
+      "alternatives": [
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\premium_all_22_20261202\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_reset_6am_20261201\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\witch_balloons_20261202\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_toggle_20261201\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\angel_demon_wings_20261201\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\cosmetic_changes_timer_20261201\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_subscription_20261201\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\shop_previews_20261130\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_upgrades_20261130\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_room_20261130\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\pet_preview_fix_20261130\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_bundle_tooltip_20261130\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_redesign_20261130\\RankPlatform.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_platform_20261130\\RankPlatform.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/RankSettings",
+      "source": "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\shop_previews_20261130\\RankSettings.java",
+      "sha256": "38ea62f34947fc3910180a016f92c329e68eddcc891f5392f2ad80310d0273e8",
+      "alternatives": [
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\pet_preview_fix_20261130\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_room_20261130\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\witch_balloons_20261202\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_bundle_tooltip_20261130\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\angel_demon_wings_20261201\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\cosmetic_changes_timer_20261201\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_subscription_20261201\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_toggle_20261201\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\premium_all_22_20261202\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_redesign_20261130\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_platform_20261130\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_upgrades_20261130\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_reset_6am_20261201\\RankSettings.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_settings_20261130\\RankSettings.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/ShopPreviews",
+      "source": "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\angel_demon_wings_20261201\\ShopPreviews.java",
+      "sha256": "dd71126b73b95f4e86eab0fe77b618004485d5aaad3a02910404adf651bab2e8",
+      "alternatives": [
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_toggle_20261201\\ShopPreviews.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\premium_all_22_20261202\\ShopPreviews.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\witch_balloons_20261202\\ShopPreviews.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_subscription_20261201\\ShopPreviews.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\pet_preview_fix_20261130\\ShopPreviews.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\cosmetic_changes_timer_20261201\\ShopPreviews.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\daily_reset_6am_20261201\\ShopPreviews.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\preview_room_20261130\\ShopPreviews.java",
+        "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\shop_previews_20261130\\ShopPreviews.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/RankRewardCatalog",
+      "source": "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_cosmetic_filter_20261202\\RankRewardCatalog.java",
+      "sha256": "cd3cc1b919a43686ae7ae91b010006276c88ea3e74ec0cb8c223e6bffa23a400",
+      "alternatives": []
+    },
+    {
+      "class": "bms/rankutilities/RankCosmeticIcons",
+      "source": "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_cosmetic_icons_20261203\\RankCosmeticIcons.java",
+      "sha256": "6a2a9300a0fcb45e02e00a9db9c21be88b9f5439f3474cb8c72405691c8876e3",
+      "alternatives": []
+    },
+    {
+      "class": "bms/rankutilities/RankBattlePassHub",
+      "source": "G:\\BMS_Dungeon_Install_26_2_2026_10_30\\rank_choice_layout_20261203\\RankBattlePassHub.java",
+      "sha256": "7a08c046bce40e69972603160d43715e63756914b94290f29196c72957298ddd",
+      "alternatives": [
+        "G:\\CodexWork\\rank-battlepass-menu-20261203\\src\\RankBattlePassHub.java"
+      ]
+    },
+    {
+      "class": "bms/rankutilities/BedrockShopRoute",
+      "source": "G:\\BMS-Bedrock-Pipeline\\compatibility\\BedrockShopRoute.java",
+      "sha256": "2f257a09847f3f24a3f5ecbeb1dfd49060c045f96d1cad8621ff0a63edef95bb",
+      "alternatives": []
+    }
+  ],
+  "classes_without_located_source": [],
+  "matching_local_jars": [],
+  "source_build_match": "not rebuilt; exact server artifact archived separately",
+  "binary_omitted_secret_files": []
+}

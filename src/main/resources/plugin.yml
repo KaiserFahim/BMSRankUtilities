@@ -1,0 +1,55 @@
+name: BMSRankUtilities
+version: 1.7.11-choice-layout
+main: bms.rankutilities.BMSRankUtilities
+api-version: '26.2'
+depend:
+- ItemsAdder
+- Essentials
+- LPC-Pro
+- PixelProfiler
+- packetevents
+- LuckPerms
+- Vault
+- ExcellentJobs
+- ExcellentCrates
+- BetterHome
+- GriefPrevention
+- HMCCosmetics
+- MCPets
+- MythicMobs
+- ModelEngine
+commands:
+  ranks:
+    description: Rank and Battle Pass perks, purchases and earned reward choices.
+  rankrewards:
+    description: Choose an included cosmetic for free.
+  daily:
+    description: View your personal 30-day rewards.
+  bmsrankshop:
+    description: Rank shop internal menu bridge.
+  pwarp:
+    description: Create or visit a player warp.
+  bmsshop:
+    description: Preview cosmetics and pets, or equip owned shop items.
+  settings:
+    description: Open your personal settings.
+  smithing:
+    description: Open the portable smithing table.
+    permission: essentials.smithingtable
+  cartography:
+    description: Open the portable cartography table.
+    permission: essentials.cartographytable
+  dback:
+    description: Return to your most recent available death location.
+    permission: bms.utilities.deathback
+  bmsrankutilities:
+    description: Audit utility command routing.
+    permission: bms.utilities.admin
+permissions:
+  bms.settings.use:
+    default: op
+    description: Use Eternal personal settings.
+  bms.utilities.deathback:
+    default: op
+  bms.utilities.admin:
+    default: op

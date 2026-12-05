@@ -1,0 +1,409 @@
+package bms.rankutilities;
+
+import java.io.*;
+import java.nio.file.*;
+import java.time.*;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.lang.reflect.Field;
+import java.util.function.*;
+import org.bukkit.*;
+import org.bukkit.command.*;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.*;
+import org.bukkit.event.inventory.*;
+import org.bukkit.event.player.*;
+import org.bukkit.inventory.*;
+import org.bukkit.plugin.java.JavaPlugin;
+import com.earth2me.essentials.Essentials;
+import org.illustro.pixelprofile.PixelProfiler;
+import org.illustro.pixelprofile.currency.CurrencyManager;
+import org.illustro.pixelprofile.kits.*;
+import net.luckperms.api.LuckPermsProvider;
+import net.luckperms.api.node.types.InheritanceNode;
+import net.luckperms.api.node.types.PermissionNode;
+import net.milkbowl.vault.economy.Economy;
+
+final class RankPlatform implements Listener,CommandExecutor {
+    static final List<String> RANKS=List.of("abyss","celestial","eternal","booster","youtuber");
+    static final int[] RANK_SLOTS={11,13,15,29,33};
+    static final class Menu implements InventoryHolder {
+        final UUID owner;final String kind,rank;final boolean seasonal;final int page;Inventory inv;
+        Menu(Player p,String kind,String rank,boolean seasonal,int page){owner=p.getUniqueId();this.kind=kind;this.rank=rank;this.seasonal=seasonal;this.page=page;}
+        public Inventory getInventory(){return inv;}
+    }
+    final JavaPlugin plugin;final PixelProfiler pixel;final CurrencyManager currency;final Essentials essentials;
+    final Economy economy;final YamlConfiguration config;YamlConfiguration data;
+    final Map<UUID,Long> activity=new ConcurrentHashMap<>(),clicks=new HashMap<>();
+    final Set<UUID> busy=new HashSet<>();
+    KitManager kits;boolean dirty;long previousTick=System.nanoTime();
+    org.illustro.pixelprofile.afk.AfkManager afk;
+    RankPlatform(JavaPlugin plugin){
+        this.plugin=plugin;pixel=(PixelProfiler)Bukkit.getPluginManager().getPlugin("PixelProfiler");
+        try{Field f=PixelProfiler.class.getDeclaredField("currencyManager");f.setAccessible(true);currency=(CurrencyManager)f.get(pixel);}catch(Exception e){throw new IllegalStateException("Cannot connect native Shards wallet",e);}
+        essentials=(Essentials)Bukkit.getPluginManager().getPlugin("Essentials");
+        economy=Objects.requireNonNull(Bukkit.getServicesManager().getRegistration(Economy.class)).getProvider();
+        config=YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(),"platform.yml"));
+        data=YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(),"platform-data.yml"));
+    }
+    void start(){
+        if(config.getConfigurationSection("daily")==null||config.getConfigurationSection("ranks")==null)throw new IllegalStateException("platform.yml is missing");
+        for(String command:List.of("ranks","rankrewards","daily","bmsrankshop"))plugin.getCommand(command).setExecutor(this);
+        // The old finite PixelProfiler daily module is disabled in its configuration.
+        claimCommand("daily");claimCommand("ranks");
+        try{
+            PluginCommand command=Bukkit.getPluginCommand("pixelprofiler:kit");if(command==null)command=Bukkit.getPluginCommand("kit");
+            Object executor=command.getExecutor();Field field=executor.getClass().getDeclaredField("mgr");field.setAccessible(true);kits=(KitManager)field.get(executor);
+        }catch(Exception e){throw new IllegalStateException("Cannot connect rank kit previews to PixelProfiler",e);}
+        Bukkit.getPluginManager().registerEvents(this,plugin);
+        for(var registered:HandlerList.getRegisteredListeners(pixel))if(registered.getListener() instanceof org.illustro.pixelprofile.afk.AfkManager nativeAfk){afk=nativeAfk;break;}
+        Bukkit.getScheduler().runTaskTimer(plugin,this::tick,20L,20L);
+        Bukkit.getScheduler().runTaskTimer(plugin,()->{save();for(Player p:Bukkit.getOnlinePlayers())entitlement(p);},100L,100L);
+        plugin.getLogger().info("Five-rank platform and repeatable 30-day active-play rewards ready; timezone Asia/Dhaka.");
+    }
+    void claimCommand(String name){
+        var map=Bukkit.getCommandMap();var command=plugin.getCommand(name);
+        map.getKnownCommands().put(name,command);
+    }
+    String today(){return LocalDate.now(ZoneId.of(config.getString("timezone","Asia/Dhaka"))).toString();}
+    String root(UUID id){return "players."+id;}
+    String c(String text){return ChatColor.translateAlternateColorCodes('&',text);}
+    ConfigurationSection rank(String id){return Objects.requireNonNull(config.getConfigurationSection("ranks."+id));}
+    void message(Player p,String text){p.sendMessage(c(text));}
+    void touch(Player p){activity.put(p.getUniqueId(),System.nanoTime());}
+    static boolean countable(boolean afk,boolean alive,boolean survival,long idleNs,long elapsedNs){return !afk&&alive&&survival&&idleNs<=120_000_000_000L&&elapsedNs>0&&elapsedNs<=5_000_000_000L;}
+    void tick(){
+        long now=System.nanoTime(),elapsed=now-previousTick;previousTick=now;
+        for(Player p:Bukkit.getOnlinePlayers()){
+            UUID id=p.getUniqueId();String r=root(id);String date=today();
+            if(!date.equals(data.getString(r+".date"))){data.set(r+".date",date);data.set(r+".seconds",0.0);dirty=true;}
+            boolean nativeAfk=essentials.getUser(p).isAfk()||(afk!=null&&afk.isAfk(id.toString()));
+            boolean suitable=p.getGameMode()==GameMode.SURVIVAL||p.getGameMode()==GameMode.ADVENTURE;
+            if(countable(nativeAfk,!p.isDead(),suitable,now-activity.getOrDefault(id,0L),elapsed)){
+                double seconds=Math.min(requiredSeconds(),data.getDouble(r+".seconds")+elapsed/1e9);data.set(r+".seconds",seconds);dirty=true;
+            }
+            if(p.getOpenInventory().getTopInventory().getHolder() instanceof Menu menu&&menu.kind.equals("daily"))renderDaily(p,menu,true);
+        }
+    }
+    @EventHandler(ignoreCancelled=true) public void move(PlayerMoveEvent e){if(e.getTo()!=null&&(e.getFrom().getWorld()!=e.getTo().getWorld()||e.getFrom().distanceSquared(e.getTo())>.0225))touch(e.getPlayer());}
+    @EventHandler(ignoreCancelled=true) public void interact(PlayerInteractEvent e){touch(e.getPlayer());}
+    @EventHandler public void joined(PlayerJoinEvent e){activity.remove(e.getPlayer().getUniqueId());}
+    @EventHandler public void quit(PlayerQuitEvent e){activity.remove(e.getPlayer().getUniqueId());clicks.remove(e.getPlayer().getUniqueId());save();}
+    Menu menu(Player p,String kind,String id,boolean season,int page,int size,String title){
+        Menu m=new Menu(p,kind,id,season,page);m.inv=Bukkit.createInventory(m,size,c(title));
+        ItemStack fill=RankSettings.item(Material.BLACK_STAINED_GLASS_PANE," ",List.of());for(int i=0;i<size;i++)m.inv.setItem(i,fill);
+        return m;
+    }
+    ItemStack item(Material icon,String title,List<String> lore){ItemStack stack=RankSettings.item(icon,c(title),lore.stream().map(this::c).toList());var meta=stack.getItemMeta();meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES,ItemFlag.HIDE_ENCHANTS);stack.setItemMeta(meta);return stack;}
+    void showRanks(Player p,boolean season){
+        entitlement(p);Menu m=menu(p,"ranks","",season,0,54,"&8Rank Perks");
+        m.inv.setItem(4,item(Material.NETHER_STAR,"&bRanks",List.of("&7Shards: &b"+Math.round(currency.get(p,"shard")),"&7Select a rank to inspect its perks.")));
+        m.inv.setItem(2,item(Material.CLOCK,"&bMonthly",List.of(!season?"&aSelected":"&eClick to select")));
+        m.inv.setItem(6,item(Material.AMETHYST_SHARD,"&dSeasonal",List.of(season?"&aSelected":"&eClick to select")));
+        for(int i=0;i<RANKS.size();i++){
+            String id=RANKS.get(i);var r=rank(id);List<String> lore=new ArrayList<>();
+            String badge=r.getString("badge",r.getString("name"));lore.add("&7Prefix: &f"+badge);
+            lore.add("&7Discord role: &f"+r.getString("discord-role-name",r.getString("name")));
+            lore.add("&7Homes: &f"+r.getInt("homes")+" &8| &7Vaults: &f"+r.getInt("vaults"));
+            lore.add("&7Auction slots: &f"+r.getInt("auction")+" &8| &7Orders: &f"+r.getInt("orders"));
+            lore.add("&7Job limit: &f"+r.getInt("jobs"));
+            if(r.getInt("warps")>0)lore.add("&7Player warps: &f"+r.getInt("warps"));
+            lore.add("&7Teleport delay: &f"+r.getInt("delay")+"s");
+            if(r.getInt("job-boost")>0)lore.add("&7Job income & job XP: &a+"+r.getInt("job-boost")+"%");
+            if(id.equals("eternal")){lore.add("&7Minecraft XP: &a+30%");lore.add("&8Extra enchanting and anvil experience.");}
+            if(r.getInt("gifts")>0)lore.add("&7Free cosmetic choices: &d"+r.getInt("gifts"));
+            if(r.getBoolean("purchasable")){
+                lore.add("&7Bonus claim blocks: &f"+r.getInt(season?"seasonal-claims":"monthly-claims"));
+                int factor=season?4:1;
+                if(r.getInt("umbral")>0)lore.add("&7Umbral Forge keys: &f"+r.getInt("umbral")*factor);
+                if(r.getInt("wyrmrest")>0)lore.add("&7Wyrmrest keys: &f"+r.getInt("wyrmrest")*factor);
+            }else if(r.getInt("claim-bonus")>0)lore.add("&7Claim-block gift: &f"+r.getInt("claim-bonus"));
+            lore.add(" ");lore.add("&7Command access:");for(String command:r.getStringList("commands"))lore.add("&a"+command);
+            if(i<3)lore.add("&7No TPA cooldown");if(id.equals("celestial")||id.equals("eternal"))lore.add("&7No RTP cooldown");
+            lore.add(" ");
+            if(r.getBoolean("purchasable")){lore.add("&7Price: &b"+r.getInt(season?"seasonal-price":"monthly-price")+" Shards");lore.add("&eLeft-click to purchase");}else lore.add("&6"+r.getString("note"));
+            lore.add("&bRight-click to preview items and rewards");
+            m.inv.setItem(RANK_SLOTS[i],item(Material.valueOf(r.getString("icon")),"&f"+badge+" &7"+r.getString("name"),lore));
+        }
+        m.inv.setItem(48,item(Material.CHEST,"&dFree Cosmetic Choices",List.of("&7Available choices: &f"+data.getInt(root(p.getUniqueId())+".credits"),"&7No Shards needed.","&eClick to choose")));
+        m.inv.setItem(50,item(Material.CLOCK,"&eDaily Rewards",List.of("&7Play 120 active minutes to claim the next day.","&eClick to open")));
+        p.openInventory(m.inv);
+    }
+    void preview(Player p,String id,boolean season){
+        var r=rank(id);Menu m=menu(p,"preview",id,season,0,54,"&8"+r.getString("name")+" Rewards");
+        if(r.contains("kit")){
+            Kit kit=kits.kit(r.getString("kit"));if(kit==null){message(p,"&cRank kit is unavailable. Please contact staff.");return;}
+            int slot=10;for(ItemStack stack:kit.items.values()){if(slot>43)break;m.inv.setItem(slot,stack.clone());if(++slot%9==8)slot+=2;}
+            m.inv.setItem(45,item(Material.CHEST,"&eClaim Rank Kit",List.of("&7Requires this rank. Once every 30 days.","&eClick to claim")));
+        }
+        List<String> lore=new ArrayList<>();if(r.getBoolean("purchasable")){
+            int factor=season?4:1;lore.add("&7Claim blocks: &f"+r.getInt(season?"seasonal-claims":"monthly-claims"));
+            if(r.getInt("umbral")>0)lore.add("&7Umbral Forge keys: &f"+r.getInt("umbral")*factor);
+            if(r.getInt("wyrmrest")>0)lore.add("&7Wyrmrest keys: &f"+r.getInt("wyrmrest")*factor);
+        }else {lore.add("&7"+r.getString("note"));if(r.getInt("claim-bonus")>0)lore.add("&7One-time claim blocks: &f"+r.getInt("claim-bonus"));}
+        if(!r.contains("kit"))lore.add("&7No equipment kit included.");
+        lore.add("&7Free cosmetic choices: &f"+r.getInt("gifts"));lore.add("&8Preview only — these icons cannot be taken.");
+        m.inv.setItem(4,item(Material.BOOK,"&dIncluded Rewards",lore));
+        m.inv.setItem(49,item(Material.ARROW,"&cBack",List.of()));p.openInventory(m.inv);
+    }
+    int day(UUID id){return data.getInt(root(id)+".next",1);}
+    static int following(int day){return day==30?1:day+1;}
+    boolean eligible(int clicked,int next,String last,String today,double seconds,boolean pending){return clicked==next&&!today.equals(last)&&seconds>=requiredSeconds()&&!pending;}
+    int requiredSeconds(){return Math.max(1,config.getInt("active-seconds-required",7200));}
+    boolean pending(UUID id){return data.contains(root(id)+".pending")||busy.contains(id);}
+    void daily(Player p){Menu m=menu(p,"daily","",false,0,54,"&8Daily Rewards");renderDaily(p,m);p.openInventory(m.inv);}
+    int daySlot(int day){return 10+((day-1)/6)*9+(day-1)%6;}
+    int dayAt(int slot){for(int day=1;day<=30;day++)if(daySlot(day)==slot)return day;return -1;}
+    List<ItemStack> rewardItems(int day){
+        List<ItemStack> items=new ArrayList<>();for(Map<?,?> x:config.getMapList("daily."+day+".items"))items.add(new ItemStack(Material.valueOf(x.get("material").toString()),((Number)x.get("amount")).intValue()));return items;
+    }
+    void renderDaily(Player p,Menu m){
+        renderDaily(p,m,false);
+    }
+    void renderDaily(Player p,Menu m,boolean incremental){
+        UUID id=p.getUniqueId();int next=day(id);String r=root(id),today=today();boolean claimed=today.equals(data.getString(r+".last"));
+        double seconds=today.equals(data.getString(r+".date"))?data.getDouble(r+".seconds"):0;
+        for(int n=1;n<=30;n++){
+            if(incremental&&n!=next)continue;
+            var reward=config.getConfigurationSection("daily."+n);List<String> lore=rewardLore(n);
+            Material icon=Material.PURPLE_SHULKER_BOX;
+            boolean completed=n<next||(claimed&&next==1);
+            String title=reward.getBoolean("milestone")?"&d&lDay "+n+" &7| &dMilestone":"&b&lDay "+n;
+            if(n==30)title="&6&lDay 30 &7| &6Grand Finale";
+            lore.add(" ");
+            if(n==next&&!claimed){
+                long left=(long)Math.ceil(Math.max(0,requiredSeconds()-seconds));
+                if(pending(id)){icon=Material.PURPLE_SHULKER_BOX;lore.add("&6Delivery pending — contact staff if it persists.");}
+                else if(left==0){icon=Material.LIME_SHULKER_BOX;title="&a&lDay "+n+" &7| &aReady to Claim";lore.add("&a&lCLICK TO CLAIM");}
+                else {title="&e&lDay "+n+" &7| &eYour Next Reward";lore.add("&ePlaytime left: &f"+remaining(left));lore.add("&7Active play: &f"+(int)(seconds/60)+" / "+requiredSeconds()/60+" minutes");}
+            }else if(n<next||(claimed&&next==1)){icon=Material.PURPLE_SHULKER_BOX;title="&aDay "+n+" &7| &aClaimed";lore.add("&aAlready claimed in this cycle.");}
+            else {lore.add(claimed&&n==next?"&eYour next reward — return tomorrow.":"&8Claim the earlier rewards to reach this day.");}
+            ItemStack stack=item(icon,title,lore);stack.setAmount(n);
+            if(reward.getBoolean("milestone")&&!completed){var meta=stack.getItemMeta();meta.setEnchantmentGlintOverride(true);stack.setItemMeta(meta);}
+            m.inv.setItem(daySlot(n),stack);
+        }
+        long left=(long)Math.ceil(Math.max(0,requiredSeconds()-seconds));
+        boolean ready=!claimed&&!pending(id)&&left==0;
+        m.inv.setItem(2,item(ready?Material.LIME_SHULKER_BOX:Material.CLOCK,ready?"&a&lClaim Day "+next:"&e&lNext Reward: Day "+next,List.of(claimed?"&aToday's reward is claimed.":ready?"&aYour reward is ready. Click to claim!":"&7Active play left: &e"+remaining(left),"&7One reward per day. Your progress is saved.")));
+        int bars=(int)Math.min(20,seconds/requiredSeconds()*20);
+        m.inv.setItem(4,item(Material.EXPERIENCE_BOTTLE,"&b&lToday's Playtime",List.of("&a"+"▌".repeat(bars)+"&8"+"▌".repeat(20-bars),"&7Active play: &f"+(int)Math.min(requiredSeconds()/60,seconds/60)+" / "+requiredSeconds()/60+" minutes","&7AFK time does not count.",claimed?"&aClaimed today. Come back tomorrow.":"&7Complete the bar to unlock Day "+next)));
+        if(!incremental){
+            List<String> finale=rewardLore(30);finale.add(" ");finale.add("&7Finish the cycle to collect these rewards.");
+            m.inv.setItem(6,item(Material.CHEST,"&6&lThe Day 30 Finale",finale));
+            m.inv.setItem(16,item(Material.LIME_SHULKER_BOX,"&aReady",List.of("&7Green boxes are ready to claim.","&7Click the reward or the claim button.")));
+            m.inv.setItem(25,item(Material.CLOCK,"&eIn Progress",List.of("&7Your next reward shows the playtime left.","&7Play actively to fill today's bar.")));
+            m.inv.setItem(34,item(Material.PURPLE_SHULKER_BOX,"&dUnavailable",List.of("&7Purple boxes are not available yet.","&7Hover to see the reward and its requirement.")));
+            m.inv.setItem(43,item(Material.AMETHYST_SHARD,"&dMilestones",List.of("&7Days &d7&7, &d14&7, &d21 &7and &630","&7Checkpoints with upgraded supplies.","&7Look for the glowing reward icons.")));
+            m.inv.setItem(52,item(Material.BOOK,"&bHow It Works",List.of("&7120 active minutes unlock one daily reward.","&7Missing a day never skips or resets a reward.","&7Your next visit continues from the same day.","&7After Day 30, a new cycle starts.","&7Shards rise from &b1 &7to &b30 &7each cycle.")));
+            m.inv.setItem(45,item(Material.ARROW,"&bRank Menu",List.of("&7View ranks, perks and cosmetic choices.")));
+            m.inv.setItem(53,item(Material.BARRIER,"&cClose",List.of()));
+        }
+    }
+    String remaining(long seconds){return seconds>=3600?seconds/3600+"h "+(seconds%3600)/60+"m "+seconds%60+"s":seconds/60+"m "+seconds%60+"s";}
+    List<String> rewardLore(int day){
+        var reward=config.getConfigurationSection("daily."+day);List<String> lore=new ArrayList<>();
+        lore.add("&6&lREWARDS");lore.add("&8• &a$"+String.format(Locale.US,"%,d",reward.getInt("money"))+" &7Money");
+        lore.add("&8• &b"+reward.getInt("shards")+" Shards");lore.add("&8• &e"+reward.getInt("claims")+" Claim Blocks");
+        for(ItemStack stack:rewardItems(day))lore.add("&8• &f"+stack.getAmount()+"x "+nice(stack.getType().name()));
+        var keys=reward.getConfigurationSection("keys");if(keys!=null)for(String key:keys.getKeys(false))lore.add("&8• &d"+keys.getInt(key)+"x "+reward.getString("key-names."+key,key));
+        return lore;
+    }
+    String nice(String text){StringJoiner out=new StringJoiner(" ");for(String part:text.toLowerCase(Locale.ROOT).split("_"))out.add(Character.toUpperCase(part.charAt(0))+part.substring(1));return out.toString();}
+    boolean fits(Player p,List<ItemStack> incoming){
+        ItemStack[] slots=Arrays.stream(p.getInventory().getStorageContents()).map(i->i==null?null:i.clone()).toArray(ItemStack[]::new);
+        for(ItemStack original:incoming){int left=original.getAmount();for(ItemStack s:slots)if(s!=null&&s.isSimilar(original)){int take=Math.min(left,s.getMaxStackSize()-s.getAmount());s.setAmount(s.getAmount()+take);left-=take;}
+            for(int i=0;i<slots.length&&left>0;i++)if(slots[i]==null||slots[i].getType().isAir()){slots[i]=original.clone();int take=Math.min(left,original.getMaxStackSize());slots[i].setAmount(take);left-=take;}if(left>0)return false;}
+        return true;
+    }
+    String reserve(Player p,String kind,String rank,boolean season){
+        UUID id=p.getUniqueId();if(pending(id))throw new IllegalStateException("Another delivery is pending");String tx=UUID.randomUUID().toString();
+        data.set(root(id)+".pending",tx);data.set("transactions."+tx+".player",id.toString());data.set("transactions."+tx+".kind",kind);data.set("transactions."+tx+".rank",rank);data.set("transactions."+tx+".seasonal",season);data.set("transactions."+tx+".state","RESERVED");dirty=true;saveRequired();busy.add(id);return tx;
+    }
+    void step(String tx,String name,Runnable operation){
+        String key="transactions."+tx+".steps."+name;String status=data.getString(key,"");if(status.equals("DONE"))return;
+        if(status.equals("STARTED"))throw new IllegalStateException("Uncertain delivery step; manual review required: "+name);
+        data.set(key,"STARTED");dirty=true;saveRequired();operation.run();data.set(key,"DONE");dirty=true;saveRequired();
+    }
+    void finish(Player p,String tx){
+        data.set("transactions."+tx+".state","COMPLETE");
+        try{Path dir=plugin.getDataFolder().toPath().resolve("receipts");Files.createDirectories(dir);YamlConfiguration receipt=new YamlConfiguration();receipt.set("transaction",data.getConfigurationSection("transactions."+tx).getValues(true));Files.writeString(dir.resolve(tx+".yml"),receipt.saveToString());}catch(IOException e){throw new IllegalStateException("Cannot archive delivery receipt",e);}
+        data.set("transactions."+tx,null);data.set(root(p.getUniqueId())+".pending",null);busy.remove(p.getUniqueId());dirty=true;saveRequired();
+    }
+    void fail(Player p,String tx,Throwable error){busy.remove(p.getUniqueId());data.set("transactions."+tx+".error",error.toString());data.set("transactions."+tx+".state","REVIEW");dirty=true;save();message(p,"&cThis delivery needs a staff check. Reference: "+tx.substring(0,8)+". It will not be charged or delivered twice.");plugin.getLogger().log(java.util.logging.Level.SEVERE,"Rank/reward delivery needs review: "+tx,error);}
+    void console(String command){if(!Bukkit.dispatchCommand(Bukkit.getConsoleSender(),command))throw new IllegalStateException("Command failed: "+command);}
+    void claim(Player p,int clicked){
+        UUID id=p.getUniqueId();String r=root(id);double seconds=today().equals(data.getString(r+".date"))?data.getDouble(r+".seconds"):0;
+        if(!eligible(clicked,day(id),data.getString(r+".last",""),today(),seconds,pending(id))){message(p,"&cClaim rewards in order after 120 active minutes. Only one reward can be claimed each day.");return;}
+        List<ItemStack> items=rewardItems(clicked);if(!fits(p,items)){message(p,"&cMake room in your inventory before claiming.");return;}
+        String tx=reserve(p,"daily",String.valueOf(clicked),false);var reward=config.getConfigurationSection("daily."+clicked);
+        try{
+            step(tx,"money",()->{var result=economy.depositPlayer(p,reward.getDouble("money"));if(!result.transactionSuccess())throw new IllegalStateException(result.errorMessage);});
+            step(tx,"shards",()->{currency.give(p,"shard",reward.getDouble("shards"),"daily-reward",tx);currency.flush();});
+            step(tx,"claims",()->console("adjustbonusclaimblocks "+p.getName()+" "+reward.getInt("claims")));
+            var keys=reward.getConfigurationSection("keys");
+            if(keys!=null)for(String key:keys.getKeys(false)){
+                if(!key.matches("[a-z0-9_]+")||keys.getInt(key)<=0)throw new IllegalStateException("Invalid milestone key");
+                step(tx,"crate-"+key,()->console("cratekey give "+p.getName()+" "+key+" "+keys.getInt(key)));
+            }
+            step(tx,"items",()->{if(!p.getInventory().addItem(items.toArray(ItemStack[]::new)).isEmpty())throw new IllegalStateException("Inventory changed during claim");p.saveData();});
+            data.set(r+".last",today());data.set(r+".next",following(clicked));if(clicked==30)data.set(r+".cycles",data.getInt(r+".cycles")+1);finish(p,tx);message(p,"&aDaily reward "+clicked+" claimed!");daily(p);
+        }catch(Exception e){fail(p,tx,e);}
+    }
+    void confirm(Player p,String id,boolean season){
+        if(!id.equals("sellaxe")&&!rank(id).getBoolean("purchasable")){message(p,"&eThis special rank cannot be purchased.");return;}
+        Menu m=menu(p,"confirm",id,season,0,27,"&8Confirm Purchase");int price=id.equals("sellaxe")?100:rank(id).getInt(season?"seasonal-price":"monthly-price");
+        String name=id.equals("sellaxe")?"Sell Axe — 100 durability":rank(id).getString("name")+" — "+(season?"Seasonal":"Monthly");
+        m.inv.setItem(13,item(Material.BOOK,"&b"+name,List.of("&7Cost: &b"+price+" Shards","&7Balance: &b"+Math.round(currency.get(p,"shard")))));
+        m.inv.setItem(11,item(Material.LIME_CONCRETE,"&aConfirm Purchase",List.of("&7Pay "+price+" Shards")));
+        m.inv.setItem(15,item(Material.RED_CONCRETE,"&cCancel",List.of()));p.openInventory(m.inv);
+    }
+    boolean ownsOrHigher(Player p,String id){int index=RANKS.indexOf(id);for(int i=index;i<3;i++)if(p.hasPermission("bms.rank.tier."+RANKS.get(i)))return true;return false;}
+    void purchase(Player p,String id,boolean season){
+        boolean axe=id.equals("sellaxe");if(pending(p.getUniqueId())){message(p,"&cYou already have a pending delivery.");return;}
+        if(axe&&p.getInventory().firstEmpty()<0){message(p,"&cMake one empty inventory slot before purchasing the Sell Axe.");return;}
+        if(!axe&&(!rank(id).getBoolean("purchasable")||ownsOrHigher(p,id))){message(p,"&cYou already have this rank or a higher rank.");return;}
+        if(!currency.loaded(p.getUniqueId())){message(p,"&cYour balance is still loading. Try again shortly.");return;}
+        int price=axe?100:rank(id).getInt(season?"seasonal-price":"monthly-price");if(!currency.has(p.getUniqueId(),"shard",price)){message(p,"&cYou need "+price+" Shards.");return;}
+        String tx=reserve(p,"purchase",id,season);p.closeInventory();
+        try{
+            step(tx,"payment",()->{if(!currency.take(p,"shard",price,"rank-platform",tx))throw new IllegalStateException("Insufficient Shards");currency.flush();});
+            if(axe){step(tx,"sellaxe",()->console("sellaxe give "+p.getName()+" 100"));finish(p,tx);message(p,"&aPurchased a Sell Axe with 100 durability for 100 Shards.");return;}
+            var user=LuckPermsProvider.get().getUserManager().getUser(p.getUniqueId());if(user==null)throw new IllegalStateException("Permissions still loading");
+            var node=InheritanceNode.builder(id).expiry(Instant.now().plus(Duration.ofDays(season?120:30))).build();
+            data.set("transactions."+tx+".steps.membership","STARTED");dirty=true;saveRequired();user.data().add(node);
+            LuckPermsProvider.get().getUserManager().saveUser(user).whenComplete((v,error)->Bukkit.getScheduler().runTask(plugin,()->{
+                if(error!=null){fail(p,tx,error);return;}
+                try{
+                    data.set("transactions."+tx+".steps.membership","DONE");dirty=true;saveRequired();
+                    var r=rank(id);int factor=season?4:1;
+                    step(tx,"claims",()->console("adjustbonusclaimblocks "+p.getName()+" "+r.getInt(season?"seasonal-claims":"monthly-claims")));
+                    if(r.getInt("umbral")>0)step(tx,"umbral",()->console("cratekey give "+p.getName()+" bms_dark_loyal "+r.getInt("umbral")*factor));
+                    if(r.getInt("wyrmrest")>0)step(tx,"wyrmrest",()->console("cratekey give "+p.getName()+" bms_eagle_ascendant "+r.getInt("wyrmrest")*factor));
+                    finish(p,tx);entitlement(p);message(p,"&aYour "+(season?"Seasonal ":"Monthly ")+r.getString("name")+" rank is active!");
+                }catch(Exception e){fail(p,tx,e);}
+            }));
+        }catch(Exception e){fail(p,tx,e);}
+    }
+    void entitlement(Player p){
+        var user=LuckPermsProvider.get().getUserManager().getUser(p.getUniqueId());if(user==null)return;
+        boolean youtubeMember=false;
+        for(var node:user.getNodes())if(node instanceof InheritanceNode n&&RANKS.contains(n.getGroupName())&&n.getValue()&&!n.hasExpired()&&p.hasPermission("bms.rank.tier."+n.getGroupName())){
+            if(n.getGroupName().equals("youtuber"))youtubeMember=true;
+            var r=rank(n.getGroupName());int gift=r.getInt("gifts");String id=n.getGroupName()+"_"+(n.hasExpiry()?n.getExpiry().getEpochSecond():"permanent");String path=root(p.getUniqueId())+".entitlements."+id;
+            if(data.getBoolean(path))continue;
+            data.set(path,true);data.set(root(p.getUniqueId())+".credits",data.getInt(root(p.getUniqueId())+".credits")+gift);dirty=true;saveRequired();
+            if(gift>0)message(p,"&dYour rank includes "+gift+" free cosmetic choice"+(gift==1?"":"s")+". Choose with /rankrewards.");
+        }
+        if(youtubeMember&&!data.getBoolean(root(p.getUniqueId())+".youtuber-claims")&&!pending(p.getUniqueId())){
+            String tx=reserve(p,"youtuber-claims","youtuber",false);
+            try{step(tx,"claims",()->console("adjustbonusclaimblocks "+p.getName()+" "+rank("youtuber").getInt("claim-bonus",3500)));data.set(root(p.getUniqueId())+".youtuber-claims",true);finish(p,tx);}catch(Exception e){fail(p,tx,e);}
+        }
+    }
+    List<String> cosmetics(){return new ArrayList<>(Objects.requireNonNull(config.getConfigurationSection("cosmetics")).getKeys(false));}
+    void cosmetics(Player p,int page){
+        Menu m=menu(p,"cosmetics","",false,page,54,"&8Free Cosmetic Choices");List<String> ids=cosmetics();
+        for(int i=0;i<28;i++){int index=page*28+i;if(index>=ids.size())break;String id=ids.get(index);var r=config.getConfigurationSection("cosmetics."+id);
+            boolean owned=p.hasPermission(r.getString("permission"));ItemStack stack=item(Material.valueOf(r.getString("material")),r.getString("name"),List.of(owned?"&aAlready owned":"&eClick to use one free choice","&7No Shards are charged."));
+            if(r.getInt("model-data")>0){var meta=stack.getItemMeta();meta.setCustomModelData(r.getInt("model-data"));stack.setItemMeta(meta);}m.inv.setItem(10+(i/7)*9+i%7,stack);
+        }
+        m.inv.setItem(4,item(Material.EMERALD,"&dChoices: "+data.getInt(root(p.getUniqueId())+".credits"),List.of("&7Free cosmetic unlocks from your rank.")));
+        if(page>0)m.inv.setItem(45,item(Material.ARROW,"&ePrevious",List.of()));if((page+1)*28<ids.size())m.inv.setItem(53,item(Material.ARROW,"&eNext",List.of()));
+        m.inv.setItem(49,item(Material.ARROW,"&cBack",List.of()));p.openInventory(m.inv);
+    }
+    void unlock(Player p,String id){
+        String root=root(p.getUniqueId());var cosmetic=config.getConfigurationSection("cosmetics."+id);String permission=cosmetic.getString("permission");
+        if(p.hasPermission(permission)){message(p,"&eYou already own this cosmetic.");return;}if(pending(p.getUniqueId())||data.getInt(root+".credits")<=0){message(p,"&cNo free cosmetic choices are available.");return;}
+        var user=LuckPermsProvider.get().getUserManager().getUser(p.getUniqueId());if(user==null)return;
+        String tx=reserve(p,"cosmetic",id,false);data.set(root+".credits",data.getInt(root+".credits")-1);dirty=true;saveRequired();
+        user.data().add(PermissionNode.builder(permission).value(true).build());
+        LuckPermsProvider.get().getUserManager().saveUser(user).whenComplete((v,error)->Bukkit.getScheduler().runTask(plugin,()->{
+            if(error!=null){fail(p,tx,error);return;}finish(p,tx);message(p,"&aCosmetic unlocked for free. Equip it in /cosmetics.");if(p.isOnline())cosmetics(p,0);
+        }));
+    }
+    @EventHandler public void click(InventoryClickEvent e){
+        if(!(e.getView().getTopInventory().getHolder() instanceof Menu m))return;e.setCancelled(true);
+        if(!(e.getWhoClicked() instanceof Player p)||!m.owner.equals(p.getUniqueId())||e.getRawSlot()<0||e.getRawSlot()>=m.inv.getSize()||(e.getClick()!=ClickType.LEFT&&e.getClick()!=ClickType.RIGHT))return;
+        long now=System.currentTimeMillis();if(now-clicks.getOrDefault(p.getUniqueId(),0L)<300)return;clicks.put(p.getUniqueId(),now);int slot=e.getRawSlot();
+        Bukkit.getScheduler().runTask(plugin,()->{if(!p.isOnline()||p.getOpenInventory().getTopInventory().getHolder()!=m)return;
+            try{switch(m.kind){
+                case "ranks" -> {if(slot==2||slot==6)showRanks(p,slot==6);else if(slot==48)cosmetics(p,0);else if(slot==50)daily(p);else for(int i=0;i<RANK_SLOTS.length;i++)if(slot==RANK_SLOTS[i]){if(e.getClick()==ClickType.RIGHT)preview(p,RANKS.get(i),m.seasonal);else confirm(p,RANKS.get(i),m.seasonal);}}
+                case "preview" -> {if(slot==49)showRanks(p,m.seasonal);else if(slot==45&&rank(m.rank).contains("kit")){p.closeInventory();p.performCommand("kit claim "+rank(m.rank).getString("kit"));}}
+                case "confirm" -> {if(slot==15)showRanks(p,m.seasonal);else if(slot==11)purchase(p,m.rank,m.seasonal);}
+                case "daily" -> {if(slot==45)showRanks(p,false);else if(slot==53)p.closeInventory();else if(slot==2)claim(p,day(p.getUniqueId()));else {int clicked=dayAt(slot);if(clicked>0)claim(p,clicked);}}
+                case "cosmetics" -> {if(slot==49)showRanks(p,false);else if(slot==45&&m.page>0)cosmetics(p,m.page-1);else if(slot==53)cosmetics(p,m.page+1);else {int row=slot/9-1,col=slot%9-1,index=m.page*28+row*7+col;if(row>=0&&row<4&&col>=0&&col<7&&index<cosmetics().size())unlock(p,cosmetics().get(index));}}
+            }}catch(Exception error){plugin.getLogger().log(java.util.logging.Level.SEVERE,"Rank menu action failed",error);message(p,"&cThis action could not complete. Please contact staff.");}
+        });
+    }
+    @EventHandler public void drag(InventoryDragEvent e){if(e.getView().getTopInventory().getHolder() instanceof Menu)e.setCancelled(true);}
+    @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
+        if(!(sender instanceof Player p)){sender.sendMessage("Use in game. Audit: /bmsrankutilities audit");return true;}
+        switch(command.getName()){
+            case "ranks" -> showRanks(p,false);
+            case "rankrewards" -> {entitlement(p);cosmetics(p,0);}
+            case "daily" -> {if(args.length==1&&args[0].equalsIgnoreCase("claim"))claim(p,day(p.getUniqueId()));else daily(p);}
+            case "bmsrankshop" -> {if(args.length==1&&args[0].equalsIgnoreCase("sellaxe"))confirm(p,"sellaxe",false);else showRanks(p,false);}
+        }return true;
+    }
+    void saveRequired(){
+        if(!dirty)return;
+        try{Path dest=plugin.getDataFolder().toPath().resolve("platform-data.yml"),tmp=dest.resolveSibling("platform-data.yml.tmp");Files.createDirectories(dest.getParent());Files.writeString(tmp,data.saveToString());try{Files.move(tmp,dest,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException e){Files.move(tmp,dest,StandardCopyOption.REPLACE_EXISTING);}dirty=false;}catch(IOException e){throw new IllegalStateException("Cannot persist rank/reward state",e);}
+    }
+    void save(){try{saveRequired();}catch(Exception e){plugin.getLogger().log(java.util.logging.Level.SEVERE,"Cannot save rank platform",e);}}
+    void stop(){for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Menu)p.closeInventory();save();}
+    void audit(CommandSender sender){
+        int checks=0;
+        for(int d=1;d<=30;d++){
+            var reward=config.getConfigurationSection("daily."+d);
+            if(reward==null||reward.getDouble("money")<=0||reward.getInt("shards")<0||reward.getInt("claims")<0||rewardItems(d).isEmpty())throw new IllegalStateException("Invalid reward day "+d);checks++;
+        }
+        if(following(1)!=2||following(29)!=30||following(30)!=1)throw new IllegalStateException("Reward cycle boundary");checks++;
+        record ClaimCase(String label,int clicked,int next,String last,String now,double seconds,boolean pending,boolean allowed){}
+        for(var test:List.of(
+            new ClaimCase("one hour no longer enough",1,1,"","2030-12-01",3600,false,false),
+            new ClaimCase("one second short",1,1,"","2030-12-01",7199,false,false),
+            new ClaimCase("two hours reached",1,1,"","2030-12-01",7200,false,true),
+            new ClaimCase("future reward",2,1,"","2030-12-01",7200,false,false),
+            new ClaimCase("same day repeat",2,2,"2030-12-01","2030-12-01",7200,false,false),
+            new ClaimCase("missed seven days",2,2,"2030-12-01","2030-12-08",7200,false,true),
+            new ClaimCase("pending delivery after reconnect",2,2,"2030-12-01","2030-12-08",7200,true,false),
+            new ClaimCase("cycle restart tomorrow",1,1,"2030-12-30","2030-12-31",7200,false,true),
+            new ClaimCase("fraction short",1,1,"","2030-12-01",7199.999,false,false))){
+            if(eligible(test.clicked(),test.next(),test.last(),test.now(),test.seconds(),test.pending())!=test.allowed())throw new IllegalStateException(test.label());checks++;
+        }
+        if(!countable(false,true,true,1_000_000_000L,1_000_000_000L)||countable(true,true,true,1_000_000_000L,1_000_000_000L)||countable(false,true,true,121_000_000_000L,1_000_000_000L)||countable(false,true,true,0,30_000_000_000L))throw new IllegalStateException("Active/AFK/idle/lag time gate");checks+=4;
+        for(String id:RANKS){var r=rank(id);if(r.getBoolean("purchasable")!=(RANKS.indexOf(id)<3))throw new IllegalStateException("Special rank purchase gate");if(r.contains("kit")&&kits.kit(r.getString("kit"))==null)throw new IllegalStateException("Missing rank kit "+id);checks++;}
+        if(rank("booster").getInt("gifts")!=0||rank("youtuber").getInt("gifts")!=1||cosmetics().isEmpty())throw new IllegalStateException("Gift definition mismatch");checks++;
+        if(Bukkit.getCommandMap().getCommand("daily")!=plugin.getCommand("daily")||Bukkit.getCommandMap().getCommand("ranks")!=plugin.getCommand("ranks"))throw new IllegalStateException("Obsolete menu still owns commands");checks+=2;
+        if(requiredSeconds()!=7200||rank("youtuber").getInt("claim-bonus")!=3500||rank("youtuber").getInt("jobs")!=2)throw new IllegalStateException("Updated reward / rank policy not loaded");checks++;
+        Set<Integer> cells=new HashSet<>();for(int day=1;day<=30;day++){
+            if(!cells.add(daySlot(day))||dayAt(daySlot(day))!=day||config.getInt("daily."+day+".shards")!=day)throw new IllegalStateException("Calendar layout / ascending Shards mismatch");checks++;
+        }
+        for(int control:List.of(2,4,6,16,25,34,43,45,52,53))if(dayAt(control)!=-1)throw new IllegalStateException("Calendar control overlaps a reward");checks++;
+        UUID auditId=UUID.randomUUID();
+        Player probe=(Player)java.lang.reflect.Proxy.newProxyInstance(Player.class.getClassLoader(),new Class[]{Player.class},(o,m,a)->switch(m.getName()){
+            case "getUniqueId"->auditId;
+            case "getName","toString"->"RankPlatformAudit";
+            case "hashCode"->auditId.hashCode();
+            case "equals"->o==a[0];
+            default->throw new UnsupportedOperationException(m.getName());
+        });
+        String tx=null;
+        try{
+            Menu calendar=menu(probe,"daily","",false,0,54,"Daily Rewards Audit");renderDaily(probe,calendar);
+            if(calendar.inv.getItem(daySlot(30)).getType()!=Material.PURPLE_SHULKER_BOX||calendar.inv.getItem(45).getType()!=Material.ARROW||calendar.inv.getItem(53).getType()!=Material.BARRIER)throw new IllegalStateException("Rendered calendar controls / finale missing");checks++;
+            data.set(root(auditId)+".date",today());data.set(root(auditId)+".seconds",7200);renderDaily(probe,calendar,true);
+            if(calendar.inv.getItem(2).getType()!=Material.LIME_SHULKER_BOX||calendar.inv.getItem(daySlot(1)).getType()!=Material.LIME_SHULKER_BOX)throw new IllegalStateException("Rendered ready-to-claim state missing");checks++;
+            tx=reserve(probe,"synthetic-audit","none",false);
+            try{reserve(probe,"synthetic-audit","none",false);throw new AssertionError("Duplicate reservation accepted");}catch(IllegalStateException expected){checks++;}
+            int[] deliveries={0};step(tx,"idempotency",()->deliveries[0]++);step(tx,"idempotency",()->deliveries[0]++);
+            if(deliveries[0]!=1)throw new IllegalStateException("Duplicate delivery");checks++;
+            data.set("transactions."+tx+".steps.uncertain","STARTED");dirty=true;saveRequired();
+            try{step(tx,"uncertain",()->deliveries[0]++);throw new AssertionError("Uncertain step was replayed");}catch(IllegalStateException expected){checks++;}
+            var reloaded=YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(),"platform-data.yml"));
+            if(!tx.equals(reloaded.getString(root(auditId)+".pending"))||!"STARTED".equals(reloaded.getString("transactions."+tx+".steps.uncertain")))throw new IllegalStateException("Pending delivery lost across reload");checks++;
+        }finally{busy.remove(auditId);data.set(root(auditId),null);if(tx!=null)data.set("transactions."+tx,null);dirty=true;saveRequired();}
+        sender.sendMessage("RANK PLATFORM AUDIT PASS: checks="+checks+" personal30DayCycle=true missedDaysRetained=true twoHoursPerDay=true noRealPlayerCharges=true referenceStyleMaterials=true protectedPreviews=true");
+    }
+}

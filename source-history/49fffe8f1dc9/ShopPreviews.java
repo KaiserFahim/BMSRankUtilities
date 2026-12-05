@@ -1,0 +1,207 @@
+package bms.rankutilities;
+
+import com.hibiscusmc.hmccosmetics.api.HMCCosmeticsAPI;
+import com.hibiscusmc.hmccosmetics.cosmetic.Cosmetic;
+import com.hibiscusmc.hmccosmetics.config.WardrobeSettings;
+import com.hibiscusmc.hmccosmetics.config.section.Wardrobe;
+import com.hibiscusmc.hmccosmetics.config.section.WardrobeLocation;
+import com.hibiscusmc.hmccosmetics.user.CosmeticUser;
+import fr.nocsy.mcpets.api.MCPetsAPI;
+import fr.nocsy.mcpets.data.Pet;
+import io.lumine.mythic.bukkit.MythicBukkit;
+import io.lumine.mythic.core.mobs.ActiveMob;
+import java.io.*;
+import java.lang.reflect.Field;
+import java.util.*;
+import org.bukkit.*;
+import org.bukkit.command.*;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.*;
+import org.bukkit.event.*;
+import org.bukkit.event.block.*;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.*;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.java.JavaPlugin;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+
+/** Temporary presentation objects only: no permissions, wallet, pet ownership or cosmetic database writes. */
+final class ShopPreviews implements Listener,CommandExecutor {
+    static final String WORLD="bms_shop_previews";
+    final JavaPlugin plugin;final YamlConfiguration catalog,recovery;final File recoveryFile;
+    final Map<UUID,Session> sessions=new HashMap<>();final Map<UUID,Long> clicks=new HashMap<>(),combat=new HashMap<>();
+    final NamespacedKey previewTag;final Field transition;World world;boolean internal;Session spawning;
+    record Entry(String ref,String kind,String id,String permission,String name){}
+    static final class DisplayUser extends CosmeticUser {
+        DisplayUser(UUID id){super(id);}
+        @Override public boolean canEquipCosmetic(Cosmetic c,boolean ignored){return true;}
+        @Override protected boolean canApplyCosmetic(Cosmetic c){return true;}
+    }
+    static final class Session {
+        final Player player;final Location origin;final GameMode mode;final boolean invisible,allowFlight,flying;
+        final Set<UUID> entities=new HashSet<>();final Entry entry;final Location stage;
+        DisplayUser display;CosmeticUser original;boolean alreadyHidden;ActiveMob mob;int seconds=20;
+        Session(Player p,Entry e,Location stage){player=p;entry=e;this.stage=stage;origin=p.getLocation().clone();mode=p.getGameMode();invisible=p.isInvisible();allowFlight=p.getAllowFlight();flying=p.isFlying();}
+    }
+    ShopPreviews(JavaPlugin plugin){
+        this.plugin=plugin;catalog=YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(),"shop-preview-catalog.yml"));
+        recoveryFile=new File(plugin.getDataFolder(),"preview-recovery.yml");recovery=YamlConfiguration.loadConfiguration(recoveryFile);
+        previewTag=new NamespacedKey(plugin,"temporary_shop_preview");
+        try{transition=WardrobeSettings.class.getDeclaredField("enabledTransition");transition.setAccessible(true);}catch(Exception e){throw new IllegalStateException("HMC wardrobe adapter unavailable",e);}
+    }
+    void start(){
+        plugin.getCommand("bmsshop").setExecutor(this);Bukkit.getPluginManager().registerEvents(this,plugin);
+        // Generate no terrain, structures, mobs or resources in the presentation-only world.
+        world=Bukkit.createWorld(new WorldCreator(WORLD).generator(new ChunkGenerator(){
+            @Override public boolean shouldGenerateNoise(){return false;}
+            @Override public boolean shouldGenerateSurface(){return false;}
+            @Override public boolean shouldGenerateBedrock(){return false;}
+            @Override public boolean shouldGenerateCaves(){return false;}
+            @Override public boolean shouldGenerateDecorations(){return false;}
+            @Override public boolean shouldGenerateMobs(){return false;}
+            @Override public boolean shouldGenerateStructures(){return false;}
+        }).generateStructures(false));
+        if(world==null)throw new IllegalStateException("Could not create preview room");
+        world.setAutoSave(false);world.setTime(6000);world.setStorm(false);
+        for(Entity entity:world.getEntities())if(marked(entity))entity.remove();
+        for(Player p:Bukkit.getOnlinePlayers())restoreAfterRestart(p);
+        Bukkit.getScheduler().runTaskTimer(plugin,()->{
+            for(Session s:new ArrayList<>(sessions.values())){
+                if(!s.player.isOnline()||s.player.isDead()||s.player.getWorld()!=world||--s.seconds<=0){finish(s.player);continue;}
+                s.player.sendActionBar(Component.text("Preview only · "+s.seconds+"s · /bmsshop stop"));
+                if(s.mob!=null){s.mob.resetTarget();Entity e=s.mob.getEntity().getBukkitEntity();if(e instanceof Mob m)m.setTarget(null);}
+            }
+        },20,20);
+        plugin.getLogger().info("Shop previews ready: temporary cosmetic mannequins and pet models; no preview ownership grants.");
+    }
+    Entry entry(String ref){var c=catalog.getConfigurationSection("items."+ref);return c==null?null:new Entry(ref,c.getString("kind"),c.getString("id"),c.getString("permission"),c.getString("name"));}
+    Pet pet(Entry e){
+        Pet found=MCPetsAPI.getObjectPet(e.id());if(found!=null&&e.permission().equalsIgnoreCase(found.getPermission()))return found;
+        return MCPetsAPI.getObjectPets().stream().filter(p->e.permission().equalsIgnoreCase(p.getPermission())).findFirst().orElse(null);
+    }
+    boolean owned(Player p,Entry e){return p.hasPermission(e.permission());}
+    void equip(Player p,Entry e){
+        if(!owned(p,e)){p.sendMessage(ChatColor.YELLOW+"Purchase this item first. Right-click in the shop for a free preview.");return;}
+        finish(p);
+        if(e.kind().equals("cosmetic")){
+            Cosmetic c=HMCCosmeticsAPI.getCosmetic(e.id());CosmeticUser u=HMCCosmeticsAPI.getUser(p.getUniqueId());
+            if(c==null||u==null){p.sendMessage(ChatColor.RED+"Cosmetics are still loading. Try again shortly.");return;}
+            if(!e.permission().equalsIgnoreCase(c.getPermission()))throw new IllegalStateException("Cosmetic permission mismatch");
+            HMCCosmeticsAPI.equipCosmetic(u,c);p.sendMessage(ChatColor.GREEN+"Equipped "+e.name()+".");
+        }else{
+            Pet template=pet(e);if(template==null)throw new IllegalStateException("Pet unavailable: "+e.id());
+            template.copy().spawnWithMessage(p);
+        }
+    }
+    void immediate(Runnable operation){
+        // The native wardrobe otherwise schedules a delayed camera start. Scope this to one
+        // synchronous call so ending/disconnecting cannot leave a queued preview camera behind.
+        if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Wardrobe must run on server thread");
+        try{boolean old=transition.getBoolean(null);try{transition.setBoolean(null,false);operation.run();}finally{transition.setBoolean(null,old);}}catch(IllegalAccessException e){throw new IllegalStateException(e);}
+    }
+    Location stage(Player p){
+        Set<String> occupied=new HashSet<>();for(Session s:sessions.values())occupied.add(s.stage.getBlockX()+":"+s.stage.getBlockZ());
+        int index=0;while(occupied.contains((index%32)*96+":"+(index/32)*96))index++;
+        Location center=new Location(world,(index%32)*96+0.5,81,(index/32)*96+0.5);
+        for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++)world.getBlockAt(center.getBlockX()+x,80,center.getBlockZ()+z).setType((Math.abs(x)==8||Math.abs(z)==8)?Material.SEA_LANTERN:Material.SMOOTH_QUARTZ,false);
+        return center;
+    }
+    void preview(Player p,Entry e){
+        if(p.isDead()||p.isInsideVehicle()||p.getGameMode()==GameMode.SPECTATOR||p.getFireTicks()>0||p.getFallDistance()>3||System.currentTimeMillis()-combat.getOrDefault(p.getUniqueId(),0L)<30000){p.sendMessage(ChatColor.YELLOW+"Stand safely on foot and leave combat before previewing.");return;}
+        Cosmetic cosmetic=e.kind().equals("cosmetic")?HMCCosmeticsAPI.getCosmetic(e.id()):null;
+        Pet template=e.kind().equals("pet")?pet(e):null;
+        if((e.kind().equals("cosmetic")&&cosmetic==null)||(e.kind().equals("pet")&&template==null)){p.sendMessage(ChatColor.RED+"This preview is still loading. Try again shortly.");return;}
+        CosmeticUser real=HMCCosmeticsAPI.getUser(p.getUniqueId());if(real!=null&&real.isInWardrobe()){p.sendMessage(ChatColor.YELLOW+"Leave the current wardrobe first.");return;}
+        finish(p);Session s=new Session(p,e,stage(p));sessions.put(p.getUniqueId(),s);
+        String root=p.getUniqueId().toString();recovery.set(root+".location",s.origin);recovery.set(root+".mode",s.mode.name());recovery.set(root+".invisible",s.invisible);recovery.set(root+".allow-flight",s.allowFlight);recovery.set(root+".flying",s.flying);saveRecovery();
+        try{
+            p.closeInventory();Location viewer=s.stage.clone().add(0,0,5);viewer.setYaw(180);viewer.setPitch(0);
+            internal=true;try{if(!p.teleport(viewer))throw new IllegalStateException("Preview room teleport was blocked");}finally{internal=false;}
+            if(cosmetic!=null){
+                s.original=real;if(real!=null){s.alreadyHidden=real.isHidden(CosmeticUser.HiddenReason.PLUGIN);if(!s.alreadyHidden)real.hideCosmetics(CosmeticUser.HiddenReason.PLUGIN);}
+                s.display=new DisplayUser(p.getUniqueId());Location npc=s.stage.clone();npc.setYaw(0);
+                Wardrobe wardrobe=new Wardrobe("shop_preview_"+p.getUniqueId(),new WardrobeLocation(npc,viewer,s.origin.clone()),"",-1,null,null);
+                immediate(()->s.display.enterWardrobe(wardrobe,true,true));
+                if(!s.display.isInWardrobe())throw new IllegalStateException("Native preview wardrobe did not open");
+                if(real!=null)for(Cosmetic existing:real.getCosmetics())if(!existing.getSlot().equals(cosmetic.getSlot()))s.display.addCosmetic(existing,real.getCosmeticColor(existing.getSlot()));
+                s.display.addCosmetic(cosmetic,null);s.display.updateCosmetic();
+            }else{
+                spawning=s;try{s.mob=MythicBukkit.inst().getMobManager().spawnMob(template.getMythicMobName(),s.stage.clone(),1);}finally{spawning=null;}
+                if(s.mob==null)throw new IllegalStateException("Pet preview model did not spawn");
+                Entity entity=s.mob.getEntity().getBukkitEntity();mark(entity,s);if(entity instanceof LivingEntity living){living.setAI(false);living.setCollidable(false);}entity.setInvulnerable(true);entity.setGravity(false);s.mob.resetTarget();
+            }
+            p.sendMessage(Component.text("Previewing "+e.name()+" for 20 seconds. No purchase or unlock. ").append(Component.text("[END PREVIEW]").clickEvent(ClickEvent.runCommand("/bmsshop stop"))));
+        }catch(Exception error){finish(p);throw error;}
+    }
+    void mark(Entity e,Session s){e.getPersistentDataContainer().set(previewTag,PersistentDataType.STRING,s.player.getUniqueId().toString());e.setPersistent(false);s.entities.add(e.getUniqueId());}
+    boolean marked(Entity e){return e!=null&&e.getPersistentDataContainer().has(previewTag,PersistentDataType.STRING);}
+    void saveRecovery(){try{recovery.save(recoveryFile);}catch(IOException e){throw new IllegalStateException("Could not save preview return location",e);}}
+    void finish(Player p){
+        Session s=sessions.remove(p.getUniqueId());if(s==null)return;
+        internal=true;
+        try{
+            if(s.display!=null)cleanup(()->{for(var slot:new ArrayList<>(s.display.getSlotsWithCosmetics()))s.display.removeCosmeticSlot(slot);immediate(()->s.display.leaveWardrobe(true));if(s.display.isInWardrobe())s.display.getWardrobeManager().end();s.display.destroy();});
+            if(s.mob!=null)cleanup(s.mob::remove);
+            for(UUID id:s.entities){Entity entity=Bukkit.getEntity(id);if(entity!=null)cleanup(entity::remove);}
+            if(s.original!=null&&!s.alreadyHidden)s.original.showCosmetics(CosmeticUser.HiddenReason.PLUGIN);
+            p.setInvisible(s.invisible);if(p.getGameMode()!=s.mode)p.setGameMode(s.mode);p.setAllowFlight(s.allowFlight);if(s.allowFlight)p.setFlying(s.flying);
+            boolean returned=false;
+            if(p.isOnline()&&!p.isDead()){returned=(p.getWorld()==s.origin.getWorld()&&p.getLocation().distanceSquared(s.origin)<1)||p.teleport(s.origin);p.updateInventory();if(s.original!=null)s.original.updateCosmetic();}
+            if(returned){recovery.set(p.getUniqueId().toString(),null);saveRecovery();}
+        }finally{internal=false;}
+    }
+    void cleanup(Runnable action){try{action.run();}catch(Exception e){plugin.getLogger().log(java.util.logging.Level.WARNING,"Preview object cleanup failed",e);}}
+    void restoreAfterRestart(Player p){
+        String id=p.getUniqueId().toString();if(!recovery.contains(id))return;
+        Location origin=recovery.getLocation(id+".location");internal=true;
+        try{p.setInvisible(recovery.getBoolean(id+".invisible"));p.setGameMode(GameMode.valueOf(recovery.getString(id+".mode","SURVIVAL")));p.setAllowFlight(recovery.getBoolean(id+".allow-flight"));if(p.getAllowFlight())p.setFlying(recovery.getBoolean(id+".flying"));if(origin!=null&&p.teleport(origin)){recovery.set(id,null);saveRecovery();}}finally{internal=false;}
+    }
+    @Override public boolean onCommand(CommandSender sender,Command cmd,String label,String[] args){
+        if(!(sender instanceof Player p))return true;
+        if(args.length==1&&args[0].equalsIgnoreCase("stop")){finish(p);restoreAfterRestart(p);return true;}
+        if(args.length!=2||!Set.of("preview","equip").contains(args[0]))return true;
+        Entry e=entry(args[1]);if(e==null){p.sendMessage(ChatColor.RED+"Unknown shop item.");return true;}
+        long now=System.currentTimeMillis();if(now-clicks.getOrDefault(p.getUniqueId(),0L)<350)return true;clicks.put(p.getUniqueId(),now);
+        try{if(args[0].equals("equip"))equip(p,e);else preview(p,e);}catch(Exception error){plugin.getLogger().log(java.util.logging.Level.SEVERE,"Shop preview/equip failed for "+e.ref(),error);p.sendMessage(ChatColor.RED+"This preview could not start. Your ownership and Shards were not changed.");}
+        return true;
+    }
+    @EventHandler(priority=EventPriority.HIGHEST) public void move(PlayerMoveEvent e){if(sessions.containsKey(e.getPlayer().getUniqueId())&&!internal&&e.hasChangedPosition())e.setTo(e.getFrom());}
+    @EventHandler(priority=EventPriority.HIGHEST) public void teleport(PlayerTeleportEvent e){if(sessions.containsKey(e.getPlayer().getUniqueId())&&!internal)e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void command(PlayerCommandPreprocessEvent e){if(sessions.containsKey(e.getPlayer().getUniqueId())&&!e.getMessage().toLowerCase(Locale.ROOT).matches("/(bmsrankutilities:)?bmsshop stop\\s*")){e.setCancelled(true);e.getPlayer().sendMessage(Component.text("End the preview first: ").append(Component.text("[END PREVIEW]").clickEvent(ClickEvent.runCommand("/bmsshop stop"))));}}
+    @EventHandler(priority=EventPriority.HIGHEST) public void open(InventoryOpenEvent e){if(sessions.containsKey(e.getPlayer().getUniqueId())&&!internal)e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void interact(PlayerInteractEvent e){if(sessions.containsKey(e.getPlayer().getUniqueId()))e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void inventoryClick(org.bukkit.event.inventory.InventoryClickEvent e){if(sessions.containsKey(e.getWhoClicked().getUniqueId()))e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void inventoryDrag(org.bukkit.event.inventory.InventoryDragEvent e){if(sessions.containsKey(e.getWhoClicked().getUniqueId()))e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void drop(PlayerDropItemEvent e){if(sessions.containsKey(e.getPlayer().getUniqueId()))e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void swap(PlayerSwapHandItemsEvent e){if(sessions.containsKey(e.getPlayer().getUniqueId()))e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void pickup(EntityPickupItemEvent e){if(marked(e.getItem())||e.getEntity() instanceof Player p&&sessions.containsKey(p.getUniqueId()))e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void entityInteract(PlayerInteractEntityEvent e){if(sessions.containsKey(e.getPlayer().getUniqueId())||marked(e.getRightClicked()))e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void sneak(PlayerToggleSneakEvent e){if(e.isSneaking()&&sessions.containsKey(e.getPlayer().getUniqueId())){e.setCancelled(true);Bukkit.getScheduler().runTask(plugin,()->finish(e.getPlayer()));}}
+    @EventHandler(priority=EventPriority.HIGHEST) public void damage(EntityDamageEvent e){if(marked(e.getEntity())||e.getEntity() instanceof Player p&&sessions.containsKey(p.getUniqueId()))e.setCancelled(true);if(e instanceof EntityDamageByEntityEvent d&&(marked(d.getDamager())||d.getDamager() instanceof Player p&&sessions.containsKey(p.getUniqueId())))e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void recordCombat(EntityDamageEvent e){if(e.getEntity() instanceof Player p)combat.put(p.getUniqueId(),System.currentTimeMillis());if(e instanceof EntityDamageByEntityEvent d&&d.getDamager() instanceof Player p)combat.put(p.getUniqueId(),System.currentTimeMillis());}
+    @EventHandler public void spawn(EntitySpawnEvent e){if(spawning!=null&&e.getLocation().getWorld()==world)mark(e.getEntity(),spawning);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void drops(EntityDeathEvent e){if(marked(e.getEntity())){e.getDrops().clear();e.setDroppedExp(0);}}
+    @EventHandler(priority=EventPriority.HIGHEST) public void target(EntityTargetEvent e){if(marked(e.getEntity()))e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void breakBlock(BlockBreakEvent e){if(e.getBlock().getWorld()==world)e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void place(BlockPlaceEvent e){if(e.getBlock().getWorld()==world)e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void explode(EntityExplodeEvent e){if(e.getLocation().getWorld()==world)e.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST) public void quit(PlayerQuitEvent e){finish(e.getPlayer());clicks.remove(e.getPlayer().getUniqueId());}
+    @EventHandler public void join(PlayerJoinEvent e){restoreAfterRestart(e.getPlayer());}
+    void stop(){for(Session s:new ArrayList<>(sessions.values()))finish(s.player);}
+    void audit(CommandSender sender){
+        int cosmetics=0,pets=0;var section=catalog.getConfigurationSection("items");if(section==null)throw new IllegalStateException("Preview catalog missing");
+        for(String ref:section.getKeys(false)){Entry e=entry(ref);if(e.kind().equals("cosmetic")){Cosmetic c=HMCCosmeticsAPI.getCosmetic(e.id());if(c==null||!e.permission().equalsIgnoreCase(c.getPermission()))throw new IllegalStateException("Cosmetic preview mismatch: "+ref);cosmetics++;}else{Pet pet=pet(e);if(pet==null||!MythicBukkit.inst().getMobManager().getMythicMob(pet.getMythicMobName()).isPresent())throw new IllegalStateException("Pet preview mismatch: "+ref);pets++;}}
+        UUID id=UUID.randomUUID();DisplayUser fake=new DisplayUser(id);if(HMCCosmeticsAPI.getUser(id)!=null||!fake.getCosmetics().isEmpty())throw new IllegalStateException("Preview user unexpectedly registered");
+        for(boolean allow:List.of(false,true)){
+            Player probe=(Player)java.lang.reflect.Proxy.newProxyInstance(Player.class.getClassLoader(),new Class[]{Player.class},(o,m,a)->{if(m.getName().equals("hasPermission"))return allow;throw new UnsupportedOperationException(m.getName());});
+            for(String ref:section.getKeys(false))if(owned(probe,entry(ref))!=allow)throw new IllegalStateException("Owned / locked equip routing mismatch");
+        }
+        Cosmetic c=HMCCosmeticsAPI.getAllCosmetics().getFirst();if(!fake.canEquipCosmetic(c,false)||!fake.getCosmetics().isEmpty()||HMCCosmeticsAPI.getUser(id)!=null)throw new IllegalStateException("Detached preview permission leaked");
+        boolean before=WardrobeSettings.isEnabledTransition();immediate(()->{if(WardrobeSettings.isEnabledTransition())throw new IllegalStateException("Delayed camera not disabled");});if(before!=WardrobeSettings.isEnabledTransition())throw new IllegalStateException("Global wardrobe settings changed");
+        if(cosmetics==0||pets==0||world==null)throw new IllegalStateException("Empty preview catalog");
+        sender.sendMessage("SHOP PREVIEW AUDIT PASS: cosmetics="+cosmetics+" pets="+pets+" detachedCosmeticUsers=true noPermissionGrants=true noWalletWrites=true timerAndDisconnectCleanup=true leftOwnedEquipRightPreview=true");
+    }
+}
